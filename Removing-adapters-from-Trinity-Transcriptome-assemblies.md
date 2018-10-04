@@ -1,2 +1,91 @@
 THIS PAGE IS NOT YET COMPLETE - PLEASE DO NOT READ YET!!!
 
+When Trinity was run, with or without --trimmomatic on SRR531964 there were Illumina adapters present in the resulting transcript file.  This was discovered when running the recommended NCBI UniVec screen, like so:
+
+```
+blastn -task blastn -reward 1 -penalty -5 \
+    -gapopen 3 -gapextend 3 -dust yes -soft_masking true\
+    -evalue 700 -searchsp 1750000000000 -outfmt 6 \
+    -db $PATH_TO_UNIVEC/UniVec \
+    -query 283_trinity_SRR531964.Trinity.fasta \
+    -num_threads 40 -out /tmp/283_trinity_SRR531964.fmt6.out
+
+blastn -task blastn -reward 1 -penalty -5 \
+    -gapopen 3 -gapextend 3 -dust yes -soft_masking true \
+    -evalue 700 -searchsp 1750000000000 -outfmt 6 \
+    -db $PATH_TO_UNIVEC/UniVec \
+    -query 283_trinity_trim_SRR531964.Trinity.fasta \
+    -num_threads 40 -out /tmp/283_trinity_trim_SRR531964.fmt6.out
+
+grep NGB0036[02] /tmp/283_trinity_SRR531964.fmt6.out | head -5
+TRINITY_DN1596_c0_g2_i6 uv:NGB00360.1:1-58      100.000 37      0       0       1440    1476    58      22      6.03e-11        74.6
+TRINITY_DN1544_c0_g1_i10        uv:NGB00360.1:1-58      100.000 37      0       0       1       37      22      58      6.03e-11        74.6
+TRINITY_DN1503_c0_g1_i6 uv:NGB00362.1:1-61      100.000 24      0       0       1       24      38      61      0.004   48.5
+TRINITY_DN1503_c0_g1_i8 uv:NGB00362.1:1-61      100.000 24      0       0       1       24      38      61      0.004   48.5
+TRINITY_DN1532_c0_g1_i5 uv:NGB00360.1:1-58      100.000 38      0       0       723     760     58      21      1.50e-11        76.6
+
+grep NGB0036[02] /tmp/283_trinity_trim_SRR531964.fmt6.out | head -5
+TRINITY_DN1596_c0_g1_i1 uv:NGB00360.1:1-58      100.000 23      0       0       2684    2706    58      36      0.017   46.5
+TRINITY_DN1559_c0_g1_i4 uv:NGB00362.1:1-61      97.436  39      1       0       2060    2098    61      23      1.57e-08        66.6
+TRINITY_DN1516_c0_g1_i1 uv:NGB00362.1:1-61      100.000 39      0       0       3       41      23      61      3.74e-12        78.6
+TRINITY_DN1516_c0_g1_i2 uv:NGB00362.1:1-61      100.000 39      0       0       3       41      23      61      3.74e-12        78.6
+TRINITY_DN1516_c0_g1_i3 uv:NGB00362.1:1-61      100.000 39      0       0       3       41      23      61      3.74e-12        78.6
+
+```
+
+Adapters NGB00360 and NGB00362 are both found with perfect (or nearly so) matches extending to their 3' ends.  When --trimmomatic was employed the log file contained:
+
+```
+Using PrefixPair: 'TACACTCTTTCCCTACACGACGCTCTTCCGATCT' and 'GTGACTGGAGTTCAGACGTGTGCTCTTCCGATCT'
+```
+
+The adapters found in the assembly by blastn are:
+
+```    
+gnl|uv|NGB00360.1:1-58 Illumina PCR Primer (Oligonucleotide sequence copyright 2007-2012 Illumina, Inc. All rights reserved.)
+
+AATGATACGGCGACCACCGAGATCTACACTCTTTCCCTACACGACGCTCTTCCGATCT
+
+gnl|uv|NGB00362.1:1-61 Illumina Paired End PCR Primer 2.0 (Oligonucleotide sequence copyright 2007-2012 Illumina, Inc. All rights reserved.)
+
+CAAGCAGAAGACGGCATACGAGATCGGTCTCGGCATTCCTGCTGAACCGCTCTTCCGATCT
+```
+The first trimmomatic sequence matches the 3' end of NGB00360 while the second Trimmomatic sequence differs a lot from NGB00362.
+
+```
+                        TACACTCTTTCCCTACACGACGCTCTTCCGATCT  Trimmomatic sequence 1
+AATGATACGGCGACCACCGAGATCTACACTCTTTCCCTACACGACGCTCTTCCGATCT  NGB00360 
+
+                           GTGACTGGAGTTCAGACGTGTGCTCTTCCGATCT Trimmomatic sequence 2
+CAAGCAGAAGACGGCATACGAGATCGGTCTCGGCATTCCTGCTGAACCGCTCTTCCGATCT NGB00362
+```
+A small script "trim_adapters.pl" was written to identify and remove known adapters.  The way it works is that first the blastn screen against UniVec is run.  Identify any adapters which are present and then remove them like so:
+
+```
+./trim_adapters.pl  \
+   -infile testing.fasta \
+   -outfile testing_out.fasta \
+   -scanfile univec_vs_transcriptome_reduced.fmt6.out \
+   -adapters "NGB00360:58 NGB00362:61" \
+   -pepfile testing.pep \
+   -minlen 200 \
+   -drop_nopep
+```
+Use the -help option to see the parameter descriptions and other information.  It runs reasonably quickly, even though it is single threaded, and emits a series of messages like this:
+
+```
+2018-10-04 13:36:10 Starting
+Command line arguments were infile: testing.fasta outfile: testing_out.fasta scanfile: univec_vs_transcriptome_reduced.fmt6.out adapters: NGB00360:58 NGB00362:61 pepfi
+le: testing.pep minlen: 200 drop_nopep: yes
+2018-10-04 13:36:10 Obtaining sequence lengths from: testing.fasta
+2018-10-04 13:36:11 Processing pepfile: testing.pep
+2018-10-04 13:36:12 CDS ranges:110582, 2nd or higher CDS range for transcript:0
+2018-10-04 13:36:12 Processing scanfile: univec_vs_transcriptome_reduced.fmt6.out
+2018-10-04 13:36:13 Processing testing.fasta
+2018-10-04 13:36:14 Done  Read:110582 Wrote:110578 Trimmed:9913 newlen<200:0 deltaLen>100:56 cds_cut:6938 cds_drop:1 len_drop:3 noprot_drop:0
+```
+ 
+
+
+
+
