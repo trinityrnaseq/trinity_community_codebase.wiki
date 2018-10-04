@@ -7,3 +7,4 @@ Feel free to contribute guides and protocols here on the wiki, and any correspon
 ## Guides available include:
 
 * [Compiling a Trinity 'best transcript set'](Trinity-best-transcript-set)
+* [Removing adapters from Trinity Transcriptome assemblies](Removing-adapters-from-Trinity-Transcriptome-assemblies)
