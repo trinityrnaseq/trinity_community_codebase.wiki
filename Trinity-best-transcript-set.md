@@ -33,6 +33,13 @@ and some scripts.
 #   SWISS_DB would be: /home/data/swissprot/sw
 #CDHIT_PATH is to cdhit directory 
 
+#Interproscan output formats. other supported options: "tsv,gff3" or "gff3".
+#  Other IPS supported formats may be included but they will not be automatically
+#  converted to a reduced set. For these additional formats (other than tsv and gff3) 
+#  manually run IPS a second time on the "best" subset  using as input the 
+#  Transcriptome_reduced.fasta after that is produced. 
+
+IPS_FORMATS=tsv   
 NCPUS=40
 
 nice perl $TRINITY_PATH/Trinity \
@@ -79,11 +86,8 @@ mkdir ../IPS
 tr -d '*' < ../TransDecoder/Transcriptome.fasta.transdecoder.pep \
   >../IPS/proteins.fasta
 cd ../IPS
-# The next command only makes a TSV file.  For more or other formats
-# -f accepts a comma delimited list of entries from this set:
-#   tsv,xml,json,gff3,html,svg
 nice $IPS_PATH/interproscan.sh -appl PfamA -iprlookup \
-  -goterms -f tsv -dp -i proteins.fasta \
+  -goterms -f $IPS_FORMATS -dp -i proteins.fasta \
   >interproscan.log 2>&1 &
 
 cd ../TransDecoder
@@ -129,8 +133,19 @@ extract -in Transcriptome.fasta.transdecoder.pep_pass2 \
 #cds region of transcript for selected protein
 cat keep_these | fastaselecth -sel - -in Transcriptome.fasta.transdecoder.cds \
    >Transcriptome_reduced.transdecoder.cds
+USE_TSV=`echo $IPS_FORMATS | grep -i tsv`
+if [ "$USE_TSV" ]
+then
 cat keep_these | match_many.pl ../IPS/Transcriptome/proteins.fasta.tsv 1 \
    >Transcriptome_reduced.ips.tsv
+fi
+USE_GFF3=`echo $IPS_FORMATS | grep -i gff3`
+if [ "$USE_GFF3" ]
+then
+cat keep_these | match_many.pl ../IPS/Transcriptome/proteins.fasta.gff3 1 \
+   >Transcriptome_reduced.ips.gff3
+fi
+
 
 #Files produced:
 Transcriptome.fasta          #full Transcriptome transcripts
