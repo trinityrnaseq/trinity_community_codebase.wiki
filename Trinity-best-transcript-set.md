@@ -28,6 +28,9 @@ and some scripts.
 #TRINITY_PATH is to Trinity directory
 #TRANSDECODER_PATH is to TransDecoder directory
 #IPS_PATH is to InterproScan directory
+#SWISS_DB points to the root name of a blast formatted database made from swissprot.
+#   If the files are /home/data/swissprot/sw.psq (etc.) then
+#   SWISS_DB would be: /home/data/swissprot/sw
 #CDHIT_PATH is to cdhit directory 
 
 NCPUS=40
@@ -62,7 +65,7 @@ nice ~/bin/many_blast_plus_1cpu.sh \
   Transcriptome.fasta.transdecoder_dir/longest_orfs.pep \
   blastp.outfmt6 \
   $NCPUS \
-  " -db $IPS_PATH/data/swissprot/swissprot -outfmt 6 -evalue 1e-5 " \
+  " -db $SWISS_DB -outfmt 6 -evalue 1e-5 " \
   >pass_3.log 2>&1 &
 
 nice ~/src/TransDecoder/TransDecoder.Predict \
