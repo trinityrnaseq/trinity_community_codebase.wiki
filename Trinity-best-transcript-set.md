@@ -41,6 +41,12 @@ and some scripts.
 
 IPS_FORMATS=tsv   
 NCPUS=40
+CDH_BAND="-b 180"  
+
+#  It helps to increase the cd-hit band_width parameter.  When the default of 20
+#  is used two sequences that differ by an internal exon of 50aa (as an indel)
+#  will NOT merge.  The larger value is slower (increases the width of the alignment
+#  band) but merges many of these cases.
 
 nice perl $TRINITY_PATH/Trinity \
   --seqType fq  --max_memory 50G\
@@ -95,7 +101,7 @@ cd ../TransDecoder
 nice trinity_cdhit_feeder.pl \
   -infile Transcriptome.fasta.transdecoder.pep \
   -output Transcriptome.fasta.transdecoder.pep_pass1 \
-  -tmp_dir /tmp/tmpfeed -max_children 40 >cdhit_feeder.log 2>&1 &
+  -tmp_dir /tmp/tmpfeed -max_children 40 -params $CDH_BAND >cdhit_feeder.log 2>&1 &
 
 #run cd-hit on the results of the preceding.
 # ( Doing two cd-hit runs this way eliminated
@@ -105,7 +111,7 @@ nice trinity_cdhit_feeder.pl \
 # TransDecoder pep file.)
 #
 $CDHIT_PATH/cd-hit -i Transcriptome.fasta.transdecoder.pep_pass1.fasta \
-   -o Transcriptome.fasta.transdecoder.pep_pass2 -d 0 -T 40
+   -o Transcriptome.fasta.transdecoder.pep_pass2 -d 0 -T 40 $CDH_BAND
 
 #reduce the TransDecoder and IPS results to just those in the cd-hit output set
 #pull out the entry names, dropping the .p1, .p2, etc
