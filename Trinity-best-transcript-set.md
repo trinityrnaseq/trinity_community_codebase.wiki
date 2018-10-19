@@ -79,6 +79,9 @@ mkdir ../IPS
 tr -d '*' < ../TransDecoder/Transcriptome.fasta.transdecoder.pep \
   >../IPS/proteins.fasta
 cd ../IPS
+# The next command only makes a TSV file.  For more or other formats
+# -f accepts a comma delimited list of entries from this set:
+#   tsv,xml,json,gff3,html,svg
 nice $IPS_PATH/interproscan.sh -appl PfamA -iprlookup \
   -goterms -f tsv -dp -i proteins.fasta \
   >interproscan.log 2>&1 &
