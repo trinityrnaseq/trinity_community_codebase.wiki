@@ -65,6 +65,7 @@ A small script "trim_adapters.pl" was written to identify and remove known adapt
    -adapters "NGB00360:58 NGB00362:61" \
    -pepfile testing.pep \
    -minlen 200 \
+   -relaxed \
    -drop_nopep
 ```
 Use the -help option to see the parameter descriptions and other information.  It runs reasonably quickly, even though it is single threaded, and emits a series of messages like this:
@@ -119,6 +120,8 @@ The usual recommendation is to trim the reads before assembly.  Currently the bu
 The Transcriptome assembly may of course contain other contaminants other than Illumina adapters.  Those will also be listed in the output of the blastn screen against Univec, but this tool will not act on them.
 
 Note added 01/22/2019.  Updated script so that it handles different blast database formats better.  Depending on how the database was built the name of the vector match will change format.  Added -inranges -outranges so that on multiple cycles of running this program the part that remains is annotated while the original length is also noted.
+
+Note added 1/24/2019.  Added -relaxed switch, which should generally be used.  Makes a more conservative cut to remove bases at the 3' end which might not have been included in the adapter alignment found by blastn, and trims a few more adapters which aligned but not quite as well.  With -relaxed employed it was observed that in the second of two cycles with trim_adapters.pl on 23 libraries only a single mRNA family had an adapter contaminant.  So the first cycle was sufficient for 22 libraries and nearly sufficient for 1 other. 
 
 
 
