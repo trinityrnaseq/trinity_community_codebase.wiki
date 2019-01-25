@@ -125,7 +125,7 @@ be present.  If this happens run another cycle of this script.  Note, that **usu
 
 The usual recommendation is to trim the reads before assembly.  Currently the built in --trimmomatic does not remove all adapters, perhaps the stand alone trimmomatic program would resolve most of these.  In any case, whatever slips through to the final assembly may be addressed with this script.
 
-The Transcriptome assembly may of course contain other contaminants other than Illumina adapters.  Those will also be listed in the output of the blastn screen against Univec, but this tool will not act on them.
+The Transcriptome assembly may of course contain contaminants other than Illumina adapters.  Those will also be listed in the output of the blastn screen against Univec, but this tool will not act on them.
 
 Note added 01/22/2019.  Updated script so that it handles different blast database formats better.  Depending on how the database was built the name of the vector match will change format.  Added -inranges -outranges so that on multiple cycles of running this program the part that remains is annotated while the original length is also noted.
 
