@@ -121,7 +121,7 @@ Where (1) are short sequences which are similar to the adapter, (2) are instance
 ```
 
 The blastn command only returns a single alignment.  If that is the A alignment the B adapter will still
-be present.  If this happens run another cycle of this script.  Note, that **usually** happens, expect to run several cycles.
+be present.  If this happens run another cycle of this script.  Note, that **usually** happens, expect to run two cycles.  (The example above was from an earlier version of the script, current versions remove all of the type (3) contaminants in the first pass, and type (2) contaminants are rare.)
 
 The usual recommendation is to trim the reads before assembly.  Currently the built in --trimmomatic does not remove all adapters, perhaps the stand alone trimmomatic program would resolve most of these.  In any case, whatever slips through to the final assembly may be addressed with this script.
 
