@@ -69,7 +69,7 @@ A small script "trim_adapters.pl" was written to identify and remove known adapt
    -drop_nopep
 ```
 
-(To reduce the run time restrict the search space  If the adapters are already known put those in a fasta file "subset".  If the adapters are not known first do an initial search of Univec with a small subset of the mRNA sequences.  Identify the adapters in those results.  Then extract put those Univec adapter entries into the "subset" file. Create a blast database from it like so:
+(To reduce the run time restrict the search space.  If the adapters are already known put those in a fasta file "subset".  If the adapters are not known first do an initial search of Univec with a small subset of the mRNA sequences.  Identify the adapters in those results.  Then extract put those Univec adapter entries into the "subset" file. Create a blast database from it like so:
 
 ```
    makeblastdb -in subset -dbtype nucl -parse_seqids 
