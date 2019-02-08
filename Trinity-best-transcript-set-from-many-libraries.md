@@ -94,6 +94,7 @@ do_many_283.sh >do_many_283.log 2>&1 # this could take days to weeks
 ```
 
 __Step 2.__
+
 Set up a directory to run TransDecoder, make links with
 with names like "283_SRR531952.fasta"
 
@@ -104,7 +105,8 @@ ls -1 $PATH1/283_trinity_SRR*fasta \
    | extract -mt -dl './_' -fmt 'ln -s /[1,] 283_[-3].fasta' \
    | execinput
 ```
-Step 3.
+__Step 3.__
+
 Still in $PATH2, run first part of TransDecoder on each of the input files.
 Use the path to your TransDecoder.LongOrfs
 
@@ -113,46 +115,58 @@ ls -1 283_SRR*.fasta \
    | extract -mt -dl '_.' -fmt 'nice ~/src/TransDecoder/TransDecoder.LongOrfs -t [1,] >pass1_[2].log 2>&1 &' \
    | execinput
 ```
-4.  #still in $PATH2, run the blastp, and hmm parts and the final part of TransDecoder
+__Step 4.__
+
+  #still in $PATH2, run the blastp, and hmm parts and the final part of TransDecoder
     #for the final protein calls.  Produces files with names like:
     #"283_SRR531952.fasta.transdecoder.pep"
 
     do_many_transdecoder.sh  #or specify path to it if it isn't in $PATH
 
-5.  #make a directory for reducing/merging this data
+__Step 5.__
+Make a directory for reducing/merging this data
 
     mkdir $PATH3
     cd $PATH3
 
-6.  #Copy files in while placing the library name on the front of each sequence name.  That is, this
-    # >TRINITY_DN0_c0_g1_i4.p5  becomes >SRR531843_TRINITY_DN0_c0_g1_i4.p5
+__Step 6.__
+
+Copy files in while placing the library name on the front of each sequence name.  That is, this
+>TRINITY_DN0_c0_g1_i4.p5  becomes >SRR531843_TRINITY_DN0_c0_g1_i4.p5
 
     ls -1 $PATH2/283*er.pep \
         | extract -mt -dl '_.' -fmt 'extract -in [1,] -out 283_[-4].tmp.pep -wl 100000000 -if ">" -fmt ">[-4]_[[2,]]"' \
         | execinput
 
-7.  #make mRNA files with all Trinity results with SRR*_ prefixes.
+__Step 7.__
+
+Make mRNA files with all Trinity results with SRR*_ prefixes.
 
     (cd $PATH1;
        ls -1 283_trinity_SRR*fasta \
        | extract -mt -dl '_.' -fmt 'extract -wl 10000000 -in [mc:1,] -out $PATH3/283_[2].tmp.fasta -if ">" -fmt ">[3]_[[2,]]"' \
        | execinput )
 
-8.  #in PATH3, make files with all of these mRNAs in it
-    #also make a file with all the peptides
+__Step 8.__
+
+In PATH3, make files with all of these mRNAs in it
+also make a file with all the peptides
 
     cat 283_SRR*.tmp.fasta >Transcriptome.fasta
     cat 283_SRR*.tmp.pep   >all_transdecoder.pep
 
-9.  #In PATH3, copy in the map of SRR numbers to stage and/or tissue.  
-    #Also make an SRR.desc holding just the SRR part, one per line.
+__Step 9.__
+
+In PATH3, copy in the map of SRR numbers to stage and/or tissue.  
+Also make an SRR.desc holding just the SRR part, one per line.
 
     cp /tmp/stages.txt .
     cp /tmp/SRR_all.desc .
 
-10.  # pick a set of 6 libraries well distributed by stage/tissue type.  More could be used but it would
-     # take longer to build the database and to search it. 
-     # For Purple sea urchin this was:
+__Step 10.__
+Pick a set of 6 libraries well distributed by stage/tissue type.  More could be used but it would
+take longer to build the database and to search it. 
+For Purple sea urchin this was:
 
 cat >SRR_lib6.desc <<EOD
 SRR531949
@@ -163,7 +177,9 @@ SRR531843
 SRR531958
 EOD
 
-11. # Retrieve the 6 SRRs, unpack to fasta
+__Step 11.
+```
+    # Retrieve the 6 SRRs, unpack to fasta
     # Build a lastal database from it.
     # Map the mRNAs which have a called peptide CDS (uses a modified lastal
     #   to find >=93% identity, full read maps, output in Blast table format) 
@@ -178,14 +194,17 @@ EOD
     #   can skip the slow database build step.
 
     nice do_many_read_mappings_unpaired_6libs.sh >do_many_read_mappings_unpaired_6libs.log 2>&1 &
-
-12. # an initial scan with a subset of these mRNAs of UniVec showed that the adapters were NGB00360:58 NGB00362:61
+```
+__Step 12.___
+```
+    # an initial scan with a subset of these mRNAs of UniVec showed that the adapters were NGB00360:58 NGB00362:61
     # Make a blast database with just those two, for faster processing of the entire set.
 
     cd $UNIVEC # wherever your UniVec database is
     (echo 'gnl|uv|NGB00360.1:1-58'; echo 'gnl|uv|NGB00362.1:1-61') \
        | fastaselecth -sel - -in UniVec -ht ' ' -hi ' ' >TwoNGB
     formatdb -p F -i TwoNGB -o T  #important to use that form
+```
 
 13. # Find and remove adapters.
 
