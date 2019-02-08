@@ -529,7 +529,7 @@ plot   "/tmp/histo_cds.txt" using 1:2 with lines;
 ```     
 The plot should start high on the left fall down quickly, be relatively flat
 across the middle and start coming back up again at around 90%.
-Tryin various cutoff values starting at 90% and working down for sea urchin
+Trying various cutoff values starting at 90% and working down for sea urchin
 it was found that the BUSCO score on the extracted subset was like this:
 
 ```
