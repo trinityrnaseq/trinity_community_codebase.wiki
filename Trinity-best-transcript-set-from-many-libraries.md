@@ -83,7 +83,7 @@ extract -in stages.txt -mt -dl '\t' -fmt '[1]' >SRR_all.desc
 ```
 
 Step 1.  
-Run trinity 2.8.3 on each of 23 SRRs.
+Run trinity 2.8.3 on each of the SRRs.
 Names produced are all like "283_trinity_SRR531952.Trinity.fasta".
 This can take a long time - if multiple machines are available
 split up the work by making subsets of SRR.desc.
@@ -93,7 +93,7 @@ cp /tmp/SRR_all.desc ./SRR.desc
 do_many_283.sh >do_many_283.log 2>&1 # this could take days to weeks
 ```
 
-Step 2.
+__Step 2.__
 Set up a directory to run TransDecoder, make links with
 with names like "283_SRR531952.fasta"
 
@@ -104,13 +104,15 @@ ls -1 $PATH1/283_trinity_SRR*fasta \
    | extract -mt -dl './_' -fmt 'ln -s /[1,] 283_[-3].fasta' \
    | execinput
 ```
-3.  #still in $PATH2, run first part of TransDecoder on each of the input files
-    #Use the path to your TransDecoder.LongOrfs
+Step 3.
+Still in $PATH2, run first part of TransDecoder on each of the input files.
+Use the path to your TransDecoder.LongOrfs
 
-    ls -1 283_SRR*.fasta \
-       | extract -mt -dl '_.' -fmt 'nice ~/src/TransDecoder/TransDecoder.LongOrfs -t [1,] >pass1_[2].log 2>&1 &' \
-       | execinput
-
+```
+ls -1 283_SRR*.fasta \
+   | extract -mt -dl '_.' -fmt 'nice ~/src/TransDecoder/TransDecoder.LongOrfs -t [1,] >pass1_[2].log 2>&1 &' \
+   | execinput
+```
 4.  #still in $PATH2, run the blastp, and hmm parts and the final part of TransDecoder
     #for the final protein calls.  Produces files with names like:
     #"283_SRR531952.fasta.transdecoder.pep"
