@@ -427,6 +427,7 @@ cat /tmp/oops.log
 rm /tmp/all.supported.trimmed.trimmed.fasta
 ```
 __Step 25.__
+
 Gather information needed to assign names to the products.
 Make a peptide blast database using sequences from the NCBI.
 Later scripts will depend on that header format.
