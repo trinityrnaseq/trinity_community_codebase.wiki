@@ -378,10 +378,13 @@ extract -in all_good_badD.clstr -vB "Cluster" -mt -dl '>.,\t ' \
 
 __Step 23.__
 
-Select a new set of "best" peptide sequences.
+First select a new set of "best" peptide sequences, one per cluster group.
 
-Each must be in a group that has a member
-   from at least 2 libraries and at least 3 copies.
+Next select the "best" peptide sequence from groups using a representation
+constraint:  keep clusters only if there members
+from at least 2 libraries and at least 3 different sequences.
+-statfile uses the "best" rather than the "reference", although these are
+often the same.
 
 (This will drop some mRNAs which are only briefly expressed, or are very
 difficult to assemble.  It also drops really egregious misassemblies, since
@@ -396,6 +399,14 @@ select_best_cdhit.pl \
    -Nprocs $CPUS \
    -maxvariants 1 \
    -maxaltvariants 1 >all_good_badD_sbc.log 2>&1
+select_group_cdhit.pl \
+   -infile all_good_badD.clstr \
+   -outfile_ref all_good_badD_ref.txt \
+   -outfile_all all_good_badD_all.txt \
+   -statfile sbc_good_badD.stat \
+   -min_members 3 \
+   -min_types 2 \
+   -min_chunks 3
 ```    
 __Step 24.__
 
