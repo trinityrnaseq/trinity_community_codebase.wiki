@@ -315,7 +315,7 @@ __Step 18.__
 Make a lastal database of the all_good_badC peptides.  These will be searched
 with the reference (marked with a "*") sequence from each cluster.
 ```
-tr -d '*' <all_good_badC.pep | time lastdb -p agbC
+tr -d '*' <all_good_badC.pep | lastdb -p agbC
 ```
 __Step 19.__
 Run blat and lastal searches of all "best" peptides.  Get sequence sizes into files.
