@@ -15,7 +15,7 @@ It is from the AAAREADME.TXT file in the transcriptome_tools subdirectory of lem
 #   (programs from elsewhere, versions used are indicated)
 #   NCBI toolbox+ (ncbi-blast-2.7.1+-1.x86_64)
 #   tbl2asn 25.7 (version probably does not matter)
-#   blat
+#   blat (apply the patch from lemonade-assemble or minIdentity will not work.)
 #   Hmmer  3.1b1
 #   Trinity 2.8.3
 #   TransDecoder v5.3.0
