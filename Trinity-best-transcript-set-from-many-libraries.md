@@ -246,7 +246,7 @@ nice trim_many_adapters.sh 'transcriptome_oneset_*.supported.trimmed' 'NGB00360:
 __Step 14.__
 
 Process the original peptide calls, adjusting them to match the split/trimmed mRNA sequences.
-Note that the rangefile name here contains "trimmed.trimmed.ranges", that is because it took 2 cycles at the
+Note that the rangefile name here contains "trimmed.trimmed", that is because it took 2 cycles at the
 preceding step to remove all adapters.  The number may vary depending on how the assembly
 trimming goes.
 
@@ -266,7 +266,7 @@ cat tmp.good.pep tmp.bad.pep >> all_good_badC.pep" \
     | execinput >all_good_badC.log 2>&1
 ```       
 __Step 15.__
-Use CD-hit to merge the peptide sequences.
+Use CD-hit to cluster the peptide sequences.
 -b 180 allows many exon size gaps to align together, otherwise
 they end up in different clusters.
 
