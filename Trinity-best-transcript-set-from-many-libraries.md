@@ -156,8 +156,8 @@ Make mRNA files with all Trinity results with SRR*_ prefixes.
 ```
 __Step 8.__
 
-In PATH3, make files with all of these mRNAs in it
-also make a file with all the peptides
+In PATH3, make a file with all of these mRNAs and another
+with all the peptides
 
 ```
     cat 283_SRR*.tmp.fasta >Transcriptome.fasta
@@ -165,8 +165,7 @@ also make a file with all the peptides
 ```
 __Step 9.__
 
-In PATH3, copy in the map of SRR numbers to stage and/or tissue.  
-Also make an SRR.desc holding just the SRR part, one per line.
+In PATH3, copy in stages.txt and SRR_all.desc from step 0.
 ```
     cp /tmp/stages.txt .
     cp /tmp/SRR_all.desc .
@@ -210,8 +209,10 @@ __Step 12.__
 
 Make a blast database holding just the relevant adapters.
 ```
-# an initial scan with a subset of these mRNAs of UniVec showed that the adapters were NGB00360:58 NGB00362:61
+# an initial scan with a subset of these mRNAs of UniVec showed that 
+# the adapters were NGB00360:58 NGB00362:61.
 # Make a blast database with just those two, for faster processing of the entire set.
+# Use values corresponding to your adapters.
 
 cd $UNIVEC # wherever your UniVec database is
 (echo 'gnl|uv|NGB00360.1:1-58'; echo 'gnl|uv|NGB00362.1:1-61') \
@@ -235,6 +236,7 @@ nice trim_many_adapters.sh \
     
 # keep repeating until no more adapters are trimmed.  For sea urchin two passes was enough.
 # Note that the input is the output of the preceding round.
+# Every round adds one more ".trimmed".
 nice scan_many_fasta_for_two_contaminants.sh 'transcriptome_oneset*.supported.trimmed.fasta' $CPUS \
    >scan_many_for_two_contaminants2.log 2>&1
 
