@@ -113,7 +113,6 @@ ls -1 $PATH1/283_trinity_SRR*fasta \
 __Step 3.__
 
 Still in $PATH2, run first part of TransDecoder on each of the input files.
-Use the path to your TransDecoder.LongOrfs
 
 ```
 ls -1 283_SRR*.fasta \
