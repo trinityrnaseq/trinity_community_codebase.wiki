@@ -401,6 +401,7 @@ select_best_cdhit.pl \
    -Nprocs $CPUS \
    -maxvariants 1 \
    -maxaltvariants 1 >all_good_badD_sbc.log 2>&1
+
 select_group_cdhit.pl \
    -infile all_good_badD.clstr \
    -outfile_ref all_good_badD_ref.txt \
