@@ -479,7 +479,9 @@ These are used to mask the transcript regions which have low
 or no coverage, and then transcripts are discarded if too much is masked.
 Preparing the tuple dump can take quite a while and requires a very
 large machine.  The first script needs up to 100Gb of RAM to complete.
-     
+Consider changing DMIN in the first script to 3 to drop tuples which are only 
+present once or twice per genome.  This greatly reduces the size of
+the final file, but not the memory usage.
 ```
 cd $PATH5  # where 100X reads are, in fasta format, called "unpacked.fasta"
 make_tuple23_alt.sh >make_tuple23_alt.log 2>&1 #makes GEC_23_tuples.dat
