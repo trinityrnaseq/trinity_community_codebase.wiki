@@ -488,7 +488,7 @@ the final file, but not the memory usage.
 cd $PATH5  # where 100X reads are, in fasta format, called "unpacked.fasta"
 make_tuple23_alt.sh >make_tuple23_alt.log 2>&1 #makes GEC_23_tuples.dat
 #
-#  It will emit the number of records produced.  In this case 7101378205.
+#  It will emit the number of records produced.  Assume it is 7101378205.
 #  Need to add two more bytes to each record, each with a 1.  First make a "skinny"
 #  file of 2 X 7101378205 = 10 X 1420275641 bytes.  Using longer records will
 #  write faster.  This record format was developed for the genome assembly 
