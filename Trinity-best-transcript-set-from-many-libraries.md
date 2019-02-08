@@ -409,6 +409,10 @@ select_group_cdhit.pl \
    -min_members 3 \
    -min_types 2 \
    -min_chunks 3
+
+cat all_good_badD_ref.txt \
+   | fastaselecth -sel - -in sbc_good_badD.fasta \
+   | tr -d '*' > all_good_badD_atleast_3_no_asterisk.pep
 ```    
 __Step 24.__
 
