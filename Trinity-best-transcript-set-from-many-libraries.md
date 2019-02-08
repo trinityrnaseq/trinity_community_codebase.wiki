@@ -8,18 +8,21 @@ It is from the AAAREADME.TXT file in the transcriptome_tools subdirectory of lem
 #external software  references:
 #   https://sourceforge.net/projects/lemonade-assemble/
 #      for a tar.gz including most of the needed pieces.
+#      Includes modified Last (lastal) used here.
 #
 #   (next is for "extract", a small utility used below)
 #   https://sourceforge.net/projects/drmtools/
 #   (programs from elsewhere, versions used are indicated)
 #   NCBI toolbox+ (ncbi-blast-2.7.1+-1.x86_64)
+#   tbl2asn 25.7 (version probably does not matter)
+#   blat
 #   Hmmer  3.1b1
 #   Trinity 2.8.3
 #   TransDecoder v5.3.0
 #   InterProscan 5.30-69.0 
 #   cdhit-2017_10_18
 #   jellyfish 2.2.6
-#   bowtie2 2.3.4.2
+#   bowtie2 2.3.4.
 #CDHIT_PATH is to cdhit directory 
 ```
 
