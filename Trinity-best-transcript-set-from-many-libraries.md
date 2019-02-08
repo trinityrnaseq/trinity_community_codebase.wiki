@@ -10,7 +10,7 @@ It is from the AAAREADME.TXT file in the transcriptome_tools subdirectory of lem
 #      for a tar.gz including most of the needed pieces.
 #      Includes modified Last (lastal) used here.
 #
-#   (next is for "extract", a small utility used below)
+#   (next is for extract, binorder, and many other small utilities used below)
 #   https://sourceforge.net/projects/drmtools/
 #   (programs from elsewhere, versions used are indicated)
 #   NCBI toolbox+ (ncbi-blast-2.7.1+-1.x86_64)
