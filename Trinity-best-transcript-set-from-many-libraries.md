@@ -604,7 +604,7 @@ __Step 30.__
 
 Make a list of entries which are known to be problems.
 In practice you probably don't know this information yet, but the NCBI will happily point
-out all the shortcomings of your transcriptome assembly when you submit it.  
+out all the shortcomings of your transcriptome assembly when you submit it!
 In the sea urchin there were just two.  One was an rRNA which has a
 CDS (but that isn't real), and the other is an mRNA which contaminated
 both the RNA-Seq and Genomic reads (which were both done in the same
