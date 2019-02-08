@@ -29,7 +29,7 @@ Paths are NOT shown before scripts below.  If the script/program is not in your 
 then add them as needed.
 
 This example obtained data from the NCBI as SRR libraries.  If your data is not
-yet stored in that form temporarily name your files as SRR999001 and
+yet stored in that form temporarily name your files as SRR999001.fasta and
 so forth, as there might be "SRR" dependencies in the code.  In that situation
 the steps in scripts which use ascp to download data, and other programs to unpack it,
 would not be relevant and should be disabled.
@@ -42,7 +42,8 @@ be better to  do steps 11-13 before step 2, as TransDecoder might then pick up s
 CDS regions on the cleaned transcripts that it missed when they were "raw".  The 
 analysis has not yet been done both ways, so a definitive recommendation isn't possible.
 
-Step 0.  
+__Step 0.__
+
 Set up some background information, used in various places below.
 CPUS is used by many scripts.  Library information goes into the
 stages.txt and SRR_all.desc files.
@@ -82,7 +83,8 @@ rm pre_stages.txt
 extract -in stages.txt -mt -dl '\t' -fmt '[1]' >SRR_all.desc
 ```
 
-Step 1.  
+__Step 1.__
+  
 Run trinity 2.8.3 on each of the SRRs.
 Names produced are all like "283_trinity_SRR531952.Trinity.fasta".
 This can take a long time - if multiple machines are available
@@ -178,7 +180,7 @@ SRR531843
 SRR531958
 EOD
 ```
-__Step 11.___
+__Step 11.__
 
 Find and split chimeric transcripts.
 ```
@@ -198,7 +200,7 @@ Find and split chimeric transcripts.
 
     nice do_many_read_mappings_unpaired_6libs.sh >do_many_read_mappings_unpaired_6libs.log 2>&1 &
 ```
-__Step 12.___
+__Step 12.__
 
 Make a blast database holding just the relevant adapters.
 ```
