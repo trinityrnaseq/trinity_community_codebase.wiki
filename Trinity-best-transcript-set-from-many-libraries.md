@@ -168,6 +168,7 @@ Pick a set of 6 libraries well distributed by stage/tissue type.  More could be 
 take longer to build the database and to search it. 
 For Purple sea urchin this was:
 
+```
 cat >SRR_lib6.desc <<EOD
 SRR531949
 SRR531956
@@ -176,8 +177,10 @@ SRR532055
 SRR531843
 SRR531958
 EOD
+```
+__Step 11.___
 
-__Step 11.
+Find and split chimeric transcripts.
 ```
     # Retrieve the 6 SRRs, unpack to fasta
     # Build a lastal database from it.
@@ -196,6 +199,8 @@ __Step 11.
     nice do_many_read_mappings_unpaired_6libs.sh >do_many_read_mappings_unpaired_6libs.log 2>&1 &
 ```
 __Step 12.___
+
+Make a blast database holding just the relevant adapters.
 ```
     # an initial scan with a subset of these mRNAs of UniVec showed that the adapters were NGB00360:58 NGB00362:61
     # Make a blast database with just those two, for faster processing of the entire set.
@@ -206,8 +211,11 @@ __Step 12.___
     formatdb -p F -i TwoNGB -o T  #important to use that form
 ```
 
-13. # Find and remove adapters.
+__Step 13.__
 
+Find and remove adapters.
+
+```
     cd $PATH3
     nice scan_many_fasta_for_two_contaminants.sh \
        'transcriptome_oneset*.supported.fasta' $CPUS \
@@ -225,15 +233,20 @@ __Step 12.___
 
     nice trim_many_adapters.sh 'transcriptome_oneset_*.supported.trimmed' 'NGB00360:58 NGB00362:61'  \
     >trim_many_adapters2.log 2>&1
+```
 
-14. # process the original peptide calls, adjusting them to match the split/trimmed mRNA sequences
-    # note the rangefile name has "trimmed.trimmed.ranges", that is because it took 2 cycles at the
-    # preceding step to remove all adapters.  The number may vary depending on how the assembly
-    # trimming goes.  
-    # This constructs a pair of commands for each SRR entry and runs them, sequentially.
-    # The first produces a good and bad pep output (good is not modified; bad is modified).
-    # The second just concatenates the two files two a single growing result file.
+__Step 14.__
 
+Process the original peptide calls, adjusting them to match the split/trimmed mRNA sequences
+note the rangefile name has "trimmed.trimmed.ranges", that is because it took 2 cycles at the
+preceding step to remove all adapters.  The number may vary depending on how the assembly
+trimming goes.
+
+This constructs a pair of commands for each SRR entry and runs them, sequentially.
+The first produces a good and bad pep output (good is not modified; bad is modified).
+The second just concatenates the two files two a single growing result file.
+
+```
     rm -f all_good_badC.pep  # Must not exist
     extract -in SRR_all.desc \
      -fmt "identify_broken_cds.pl \
@@ -243,143 +256,173 @@ __Step 12.___
      -badfile tmp.bad.pep; \
      cat tmp.good.pep tmp.bad.pep >> all_good_badC.pep" \
       | execinput >all_good_badC.log 2>&1
-       
+```       
 
-15. # CD-hit to merge the peptide sequences.
-    # -b 180 allows many exon size gaps to align together, otherwise
-    #    they end up in different clusters.
+__Step 15.__
+Use CD-hit to merge the peptide sequences.
+-b 180 allows many exon size gaps to align together, otherwise
+they end up in different clusters.
 
-    $CD_HIT_PATH/cd-hit \
-       -i all_good_badC.pep \
-       -o all_good_badC.pep_pass0 -d 0 -T $CPUS -M 0 -b 180 \
-       >all_good_badC.pep_pass0.log 2>&1
+```
+$CD_HIT_PATH/cd-hit \
+   -i all_good_badC.pep \
+   -o all_good_badC.pep_pass0 -d 0 -T $CPUS -M 0 -b 180 \
+   >all_good_badC.pep_pass0.log 2>&1
+```
+__Step 16.__
 
-16. # make a flat file version of the cluster results too.
+Make a flat file version of the cluster results too.
+```
+extract -in all_good_badC.pep_pass0.clstr -vB "Cluster" -mt -dl '>.,\t ' \
+   -sect BEFORE \
+   -op 'hide; poB' \
+   -sect MAIN \
+   -op 'xA;+A;poA; ? lgcf(scmn(B[1,1],A[1,1]))' \
+   -pm '?=:-' ' !; xC; +C<2; brk' \
+   -op 'xD;+D<[jr:fw3:1];+D<[fw8:jr:2];+D<= ;+D<[3,];<=Cluster; <[fw7:jr:vC:]; <=,  ;<[vD:];<=\n' \
+   > all_good_badC.pep_pass0.clstr_flat.txt
+```
+__Step 17.__
 
-    extract -in all_good_badC.pep_pass0.clstr -vB "Cluster" -mt -dl '>.,\t ' \
-      -sect BEFORE \
-      -op 'hide; poB' \
-      -sect MAIN \
-      -op 'xA;+A;poA; ? lgcf(scmn(B[1,1],A[1,1]))' \
-      -pm '?=:-' ' !; xC; +C<2; brk' \
-      -op 'xD;+D<[jr:fw3:1];+D<[fw8:jr:2];+D<= ;+D<[3,];<=Cluster; <[fw7:jr:vC:]; <=,  ;<[vD:];<=\n' \
-      > all_good_badC.pep_pass0.clstr_flat.txt
+Pick the "best" peptide sequence in each group.
 
-17. # Pick the "best" peptide sequence in each group.
+```
+select_best_cdhit.pl \
+   -infile all_good_badC.pep_pass0.clstr \
+   -outroot sbc_good_badC \
+   -pepfile all_good_badC.pep \
+   -workdir /tmp/sbc_work  \
+   -Nprocs $CPUS \
+   -maxvariants 1 \
+   -maxaltvariants 1 >all_good_badC_sbc.log 2>&1
+```
+__Step 18.__
 
-     select_best_cdhit.pl \
-       -infile all_good_badC.pep_pass0.clstr \
-       -outroot sbc_good_badC \
-       -pepfile all_good_badC.pep \
-       -workdir /tmp/sbc_work  \
-       -Nprocs $CPUS \
-       -maxvariants 1 \
-       -maxaltvariants 1 >all_good_badC_sbc.log 2>&1
+Make a lastal database of the all_good_badC peptides
+```
+tr -d '*' <all_good_badC.pep | time lastdb -p agbC
+```
+__Step 19.__
+Run blat and lastal searches of all "best" peptides.  Get sequence sizes into files.
+```
+many_blat_1cpu.sh \
+   all_good_badC.pep \
+   all_good_badC.pep_pass0 \
+   pre_map_all_good_badC.pep_pass0B.txt \
+   $CPUS \
+   '-prot -minIdentity=90 -minScore=55 -out=blast8' >blat.log 2>&1
 
-18.  # make a lastal database of the all_good_badC peptides
+(lastal -P${CPUS} -m250 -I80 -Y95 -O50 -8 2 -9 .02 -f BlastTab agbC all_good_badC.pep_pass0 \
+   | grep -v '^#' \
+   | sort -k 1,1 -k 2,2 -k 7,7n \
+   > pre_map_all_good_badC.pep_pass0A.txt 2>pre_map_all_good_badC.pep_pass0A.log)
 
-     tr -d '*' <all_good_badC.pep | time lastdb -p agbC
+fastasizes <all_good_badC.pep       >all_good_badC.pep.sizes
+fastasizes <all_good_badC.pep_pass0 >all_good_badC.pep_pass0.sizes
+```
+__Step 20.__
 
-19.  # run blat and lastal searches of all "best" peptides.  
-     # Get sequence sizes into files.
+Merge the two sets of matches (maps) into one final table.
+This merges a pair of hits like 1->100, 120->200 into a single 
+synthetic hit of 1->200.
+```
+merge_lastal_to_final_map.pl \
+   -file_align1  pre_map_all_good_badC.pep_pass0A.txt \
+   -file_align2  pre_map_all_good_badC.pep_pass0B.txt \
+   -ctg_sizes    all_good_badC.pep_pass0.sizes \
+   -trg_sizes    all_good_badC.pep.sizes \
+   -file_out     map_all_good_badC.pep_pass0_final.txt \
+   -ltest_skip   1 \
+   -min_aln      20 >merge_lastal_to_final_map.log 2>&1
+```
 
-     many_blat_1cpu.sh \
-       all_good_badC.pep \
-       all_good_badC.pep_pass0 \
-       pre_map_all_good_badC.pep_pass0B.txt \
-       $CPUS \
-       '-prot -minIdentity=90 -minScore=55 -out=blast8' >blat.log 2>&1
+__Step 21.__
 
-     (lastal -P${CPUS} -m250 -I80 -Y95 -O50 -8 2 -9 .02 -f BlastTab agbC all_good_badC.pep_pass0 \
-        | grep -v '^#' \
-        | sort -k 1,1 -k 2,2 -k 7,7n \
-        > pre_map_all_good_badC.pep_pass0A.txt 2>pre_map_all_good_badC.pep_pass0A.log)
-
-     fastasizes <all_good_badC.pep       >all_good_badC.pep.sizes
-     fastasizes <all_good_badC.pep_pass0 >all_good_badC.pep_pass0.sizes
-
-20.  # Merge the two sets of matches (maps) into one final table.
-     # This merges a pair of hits like 1->100, 120->200 into a single 
-     #   synthetic hit of 1->200.
-
-     merge_lastal_to_final_map.pl \
-       -file_align1  pre_map_all_good_badC.pep_pass0A.txt \
-       -file_align2  pre_map_all_good_badC.pep_pass0B.txt \
-       -ctg_sizes    all_good_badC.pep_pass0.sizes \
-       -trg_sizes    all_good_badC.pep.sizes \
-       -file_out     map_all_good_badC.pep_pass0_final.txt \
-       -ltest_skip   1 \
-       -min_aln      20 >merge_lastal_to_final_map.log 2>&1
-
-21.  # Recluster based on those searches.  (Overcomes
-     # some limits in CD-HITs original clustering method, reduces the number
-     #  of clusters some.)
+Recluster based on those searches.  (Overcomes
+some limits in CD-HITs original clustering method, reduces the number
+of clusters some.)
      
-     recluster_cdhit.pl \
-       -infile all_good_badC.pep_pass0.clstr \
-       -mapfile map_all_good_badC.pep_pass0_final.txt \
-       -outroot all_good_badD >recluster.log 2>&1 &
+```
+recluster_cdhit.pl \
+   -infile all_good_badC.pep_pass0.clstr \
+   -mapfile map_all_good_badC.pep_pass0_final.txt \
+   -outroot all_good_badD >recluster.log 2>&1 &
+```
+__Step 22.__
 
-22.  # Make a flat file version of this cluster too.
+Make a flat file version of this cluster too.
 
-     extract -in all_good_badD.clstr -vB "Cluster" -mt -dl '>.,\t ' \
-       -sect BEFORE \
-       -op 'hide; poB' \
-       -sect MAIN \
-       -op 'xA;+A;poA; ? lgcf(scmn(B[1,1],A[1,1]))' \
-       -pm '?=:-' ' !; xC; +C<2; brk' \
-       -op 'xD;+D<[jr:fw3:1];+D<[fw8:jr:2];+D<= ;+D<[3,];<=Cluster; <[fw7:jr:vC:]; <=,  ;<[vD:];<=\n' \
-     > all_good_badD.clstr_flat.txt
+```
+extract -in all_good_badD.clstr -vB "Cluster" -mt -dl '>.,\t ' \
+   -sect BEFORE \
+   -op 'hide; poB' \
+   -sect MAIN \
+   -op 'xA;+A;poA; ? lgcf(scmn(B[1,1],A[1,1]))' \
+   -pm '?=:-' ' !; xC; +C<2; brk' \
+   -op 'xD;+D<[jr:fw3:1];+D<[fw8:jr:2];+D<= ;+D<[3,];<=Cluster; <[fw7:jr:vC:]; <=,  ;<[vD:];<=\n' \
+   > all_good_badD.clstr_flat.txt
+```
 
-23.  # Select a new set of "best" peptide sequences.
-     # Each must be in a group that has a member
-     #   from at least 2 libraries and at least 3 copies.
-     # (This will drop some mRNAs which are only briefly expressed, or are very
-     # difficult to assemble.  It also drops really egregious misassemblies, since
-     # those tend not to happen in more than one library.)
+__Step 23.___
 
-     select_best_cdhit.pl \
-       -infile all_good_badD.clstr \
-       -outroot sbc_good_badD \
-       -pepfile all_good_badC.pep \
-       -workdir /tmp/sbc_work  \
-       -Nprocs $CPUS \
-       -maxvariants 1 \
-       -maxaltvariants 1 >all_good_badD_sbc.log 2>&1
-       
-24.  # Extract the corresponding mRNAs from the processed subset of mRNAs.
+Select a new set of "best" peptide sequences.
 
-     cat transcriptome_oneset_*.supported.trimmed.trimmed.fasta >/tmp/all.supported.trimmed.trimmed.fasta
-     extract -in all_good_badD_atleast_3_no_asterisk.pep \
-        -wl 1000000 -if '>' -ifonly \
-        -mt -dl '>.' -fmt '[1]' \
-        | fastaselecth -sel - -in /tmp/all.supported.trimmed.trimmed.fasta \
-        > all_good_badD_mRNA.fasta 2>/tmp/oops.log
-     cat /tmp/oops.log
-     # It should say something like this, where selectors == emitted:
-     #
-     #    fastaselecth: status: selectors: 31134, records read: 1094436, emitted: 31134
-     #
-     rm /tmp/all.supported.trimmed.trimmed.fasta
- 
-25.  # Make a peptide blast database using sequences from the NCBI.  
-     # Later scripts will depend on that header format.
-     # To speed things up the database includes only proteins taxonomically 
-     # close to the target organism.  Here "Eleutherozoa" is used.
-     # A different method might be better for an organism in a branch which
-     # has seen more work (and so many more sequences).
-     #
-     # Browser to:  https://www.ncbi.nlm.nih.gov/Taxonomy/taxonomyhome.html/
-     # Enter 133551 (or as appropriate for your organism)
-     # Click on the "proteins" link.
-     # Click on "send to"
-     # Select "file"
-     # Select "fasta"
-     # Download as "eleutherozoa_proteins.fasta" to $PATH4
-     
-     cd $PATH4
-     formatdb -i eleutherozoa_proteins.fasta -p T
+Each must be in a group that has a member
+   from at least 2 libraries and at least 3 copies.
 
+(This will drop some mRNAs which are only briefly expressed, or are very
+difficult to assemble.  It also drops really egregious misassemblies, since
+those tend not to happen in more than one library.)
+
+```
+select_best_cdhit.pl \
+   -infile all_good_badD.clstr \
+   -outroot sbc_good_badD \
+   -pepfile all_good_badC.pep \
+   -workdir /tmp/sbc_work  \
+   -Nprocs $CPUS \
+   -maxvariants 1 \
+   -maxaltvariants 1 >all_good_badD_sbc.log 2>&1
+```    
+__Step 24.__
+
+Extract the corresponding mRNAs from the processed subset of mRNAs.
+
+```
+cat transcriptome_oneset_*.supported.trimmed.trimmed.fasta >/tmp/all.supported.trimmed.trimmed.fasta
+extract -in all_good_badD_atleast_3_no_asterisk.pep \
+   -wl 1000000 -if '>' -ifonly \
+   -mt -dl '>.' -fmt '[1]' \
+   | fastaselecth -sel - -in /tmp/all.supported.trimmed.trimmed.fasta \
+   > all_good_badD_mRNA.fasta 2>/tmp/oops.log
+cat /tmp/oops.log
+# It should say something like this, where selectors == emitted:
+#
+#    fastaselecth: status: selectors: 31134, records read: 1094436, emitted: 31134
+#
+rm /tmp/all.supported.trimmed.trimmed.fasta
+```
+
+__Step 25.__
+Make a peptide blast database using sequences from the NCBI.  
+Later scripts will depend on that header format.
+To speed things up the database includes only proteins taxonomically 
+close to the target organism.  Here "Eleutherozoa" is used.
+A different method might be better for an organism in a branch which
+has seen more work (and so many more sequences).
+
+```
+# Browser to:  https://www.ncbi.nlm.nih.gov/Taxonomy/taxonomyhome.html/
+# Enter 133551 (or as appropriate for your organism)
+# Click on the "proteins" link.
+# Click on "send to"
+# Select "file"
+# Select "fasta"
+# Download as "eleutherozoa_proteins.fasta" to $PATH4
+  
+cd $PATH4
+formatdb -i eleutherozoa_proteins.fasta -p T
+```
 
 25.  # Get information for naming peptides by running interpro and blastp.
      # The blast database used is from the NCBI, not swiss-prot.
