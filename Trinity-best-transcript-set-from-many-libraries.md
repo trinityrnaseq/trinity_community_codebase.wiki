@@ -505,6 +505,10 @@ rm unpacked.fasta
 rm GEC_23_tuples.dat 
      
 cd $PATH4
+#
+#  17 is minimum acceptable count
+#  2147483647 is maximum (== 32 bit int_max)
+#
 mask_fasta_ploidy.sh  \
    all_good_badD_mRNA.fasta \
    /tmp/masked_all_good_badD_mRNA.fasta 17 2147483647  \
