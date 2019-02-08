@@ -119,52 +119,58 @@ ls -1 283_SRR*.fasta \
 ```
 __Step 4.__
 
-  #still in $PATH2, run the blastp, and hmm parts and the final part of TransDecoder
-    #for the final protein calls.  Produces files with names like:
-    #"283_SRR531952.fasta.transdecoder.pep"
+Still in $PATH2, run the blastp, and hmm parts and the final part of TransDecoder
+for the final protein calls.  Produces files with names like:
+_283_SRR531952.fasta.transdecoder.pep_.
 
-    do_many_transdecoder.sh  #or specify path to it if it isn't in $PATH
+```
+do_many_transdecoder.sh  #or specify path to it if it isn't in $PATH
+```
 
 __Step 5.__
 Make a directory for reducing/merging this data
 
-    mkdir $PATH3
-    cd $PATH3
-
+```
+mkdir $PATH3
+cd $PATH3
+```
 __Step 6.__
 
 Copy files in while placing the library name on the front of each sequence name.  That is, this
->TRINITY_DN0_c0_g1_i4.p5  becomes >SRR531843_TRINITY_DN0_c0_g1_i4.p5
+_>TRINITY_DN0_c0_g1_i4.p5_  becomes _>SRR531843_TRINITY_DN0_c0_g1_i4.p5_
 
-    ls -1 $PATH2/283*er.pep \
-        | extract -mt -dl '_.' -fmt 'extract -in [1,] -out 283_[-4].tmp.pep -wl 100000000 -if ">" -fmt ">[-4]_[[2,]]"' \
-        | execinput
-
+```
+ls -1 $PATH2/283*er.pep \
+   | extract -mt -dl '_.' -fmt 'extract -in [1,] -out 283_[-4].tmp.pep -wl 100000000 -if ">" -fmt ">[-4]_[[2,]]"' \
+   | execinput
+```
 __Step 7.__
 
 Make mRNA files with all Trinity results with SRR*_ prefixes.
 
-    (cd $PATH1;
-       ls -1 283_trinity_SRR*fasta \
-       | extract -mt -dl '_.' -fmt 'extract -wl 10000000 -in [mc:1,] -out $PATH3/283_[2].tmp.fasta -if ">" -fmt ">[3]_[[2,]]"' \
-       | execinput )
-
+```
+(cd $PATH1;
+   ls -1 283_trinity_SRR*fasta \
+   | extract -mt -dl '_.' -fmt 'extract -wl 10000000 -in [mc:1,] -out $PATH3/283_[2].tmp.fasta -if ">" -fmt ">[3]_[[2,]]"' \
+   | execinput )
+```
 __Step 8.__
 
 In PATH3, make files with all of these mRNAs in it
 also make a file with all the peptides
 
+```
     cat 283_SRR*.tmp.fasta >Transcriptome.fasta
     cat 283_SRR*.tmp.pep   >all_transdecoder.pep
-
+```
 __Step 9.__
 
 In PATH3, copy in the map of SRR numbers to stage and/or tissue.  
 Also make an SRR.desc holding just the SRR part, one per line.
-
+```
     cp /tmp/stages.txt .
     cp /tmp/SRR_all.desc .
-
+```
 __Step 10.__
 Pick a set of 6 libraries well distributed by stage/tissue type.  More could be used but it would
 take longer to build the database and to search it. 
@@ -184,59 +190,57 @@ __Step 11.__
 
 Find and split chimeric transcripts.
 ```
-    # Retrieve the 6 SRRs, unpack to fasta
-    # Build a lastal database from it.
-    # Map the mRNAs which have a called peptide CDS (uses a modified lastal
-    #   to find >=93% identity, full read maps, output in Blast table format) 
-    # Splits any mRNA found to be chimeric.  
-    # Keeps track of the splits in the ranges file so that it can be back applied
-    #    to the peptides after this and adapter trimming.
-    # Creates output files like:
-    #    transcriptome_oneset_SRR531949.supported.fasta
-    #    transcriptome_oneset_SRR531949.supported.ranges
-    # The lastal database is not deleted, and if it is found at start up
-    #   it is used.  So if there are problems after that point a restart
-    #   can skip the slow database build step.
+# Retrieve the 6 SRRs, unpack to fasta
+# Build a lastal database from it.
+# Map the mRNAs which have a called peptide CDS (uses a modified lastal
+#   to find >=93% identity, full read maps, output in Blast table format) 
+# Splits any mRNA found to be chimeric.  
+# Keeps track of the splits in the ranges file so that it can be back applied
+#    to the peptides after this and adapter trimming.
+# Creates output files like:
+#    transcriptome_oneset_SRR531949.supported.fasta
+#    transcriptome_oneset_SRR531949.supported.ranges
+# The lastal database is not deleted, and if it is found at start up
+#   it is used.  So if there are problems after that point a restart
+#   can skip the slow database build step.
 
-    nice do_many_read_mappings_unpaired_6libs.sh >do_many_read_mappings_unpaired_6libs.log 2>&1 &
+nice do_many_read_mappings_unpaired_6libs.sh >do_many_read_mappings_unpaired_6libs.log 2>&1 &
 ```
 __Step 12.__
 
 Make a blast database holding just the relevant adapters.
 ```
-    # an initial scan with a subset of these mRNAs of UniVec showed that the adapters were NGB00360:58 NGB00362:61
-    # Make a blast database with just those two, for faster processing of the entire set.
+# an initial scan with a subset of these mRNAs of UniVec showed that the adapters were NGB00360:58 NGB00362:61
+# Make a blast database with just those two, for faster processing of the entire set.
 
-    cd $UNIVEC # wherever your UniVec database is
-    (echo 'gnl|uv|NGB00360.1:1-58'; echo 'gnl|uv|NGB00362.1:1-61') \
-       | fastaselecth -sel - -in UniVec -ht ' ' -hi ' ' >TwoNGB
-    formatdb -p F -i TwoNGB -o T  #important to use that form
+cd $UNIVEC # wherever your UniVec database is
+(echo 'gnl|uv|NGB00360.1:1-58'; echo 'gnl|uv|NGB00362.1:1-61') \
+   | fastaselecth -sel - -in UniVec -ht ' ' -hi ' ' >TwoNGB
+formatdb -p F -i TwoNGB -o T  #important to use that form
 ```
-
 __Step 13.__
 
 Find and remove adapters.
 
 ```
-    cd $PATH3
-    nice scan_many_fasta_for_two_contaminants.sh \
-       'transcriptome_oneset*.supported.fasta' $CPUS \
-       >scan_many_for_two_contaminants.log 2>&1
+cd $PATH3
+nice scan_many_fasta_for_two_contaminants.sh \
+   'transcriptome_oneset*.supported.fasta' $CPUS \
+   >scan_many_for_two_contaminants.log 2>&1
 
-    nice trim_many_adapters.sh \
-       'transcriptome_oneset_*.supported' \
-       'NGB00360:58 NGB00362:61'  \
-       >trim_many_adapters.log 2>&1
+nice trim_many_adapters.sh \
+   'transcriptome_oneset_*.supported' \
+   'NGB00360:58 NGB00362:61'  \
+   >trim_many_adapters.log 2>&1
     
-    #  keep repeating until no more adapters are trimmed.  For sea urchin two passes was enough.
-    # Note that the input is the output of the preceding round.
-    nice scan_many_fasta_for_two_contaminants.sh 'transcriptome_oneset*.supported.trimmed.fasta' $CPUS \
-        >scan_many_for_two_contaminants2.log 2>&1
+# keep repeating until no more adapters are trimmed.  For sea urchin two passes was enough.
+# Note that the input is the output of the preceding round.
+nice scan_many_fasta_for_two_contaminants.sh 'transcriptome_oneset*.supported.trimmed.fasta' $CPUS \
+   >scan_many_for_two_contaminants2.log 2>&1
 
-    nice trim_many_adapters.sh 'transcriptome_oneset_*.supported.trimmed' 'NGB00360:58 NGB00362:61'  \
-    >trim_many_adapters2.log 2>&1
+nice trim_many_adapters.sh 'transcriptome_oneset_*.supported.trimmed' 'NGB00360:58 NGB00362:61'  \
+   >trim_many_adapters2.log 2>&1
 ```
-
 __Step 14.__
 
 Process the original peptide calls, adjusting them to match the split/trimmed mRNA sequences
@@ -249,17 +253,16 @@ The first produces a good and bad pep output (good is not modified; bad is modif
 The second just concatenates the two files two a single growing result file.
 
 ```
-    rm -f all_good_badC.pep  # Must not exist
-    extract -in SRR_all.desc \
-     -fmt "identify_broken_cds.pl \
-     -pepfile 283_[1,].tmp.pep  \
-     -rangefile transcriptome_oneset_[1,].supported.trimmed.trimmed.ranges \
-     -goodfile tmp.good.pep \
-     -badfile tmp.bad.pep; \
-     cat tmp.good.pep tmp.bad.pep >> all_good_badC.pep" \
-      | execinput >all_good_badC.log 2>&1
+rm -f all_good_badC.pep  # Must not exist
+extract -in SRR_all.desc \
+   -fmt "identify_broken_cds.pl \
+   -pepfile 283_[1,].tmp.pep  \
+   -rangefile transcriptome_oneset_[1,].supported.trimmed.trimmed.ranges \
+   -goodfile tmp.good.pep \
+   -badfile tmp.bad.pep; \
+cat tmp.good.pep tmp.bad.pep >> all_good_badC.pep" \
+    | execinput >all_good_badC.log 2>&1
 ```       
-
 __Step 15.__
 Use CD-hit to merge the peptide sequences.
 -b 180 allows many exon size gaps to align together, otherwise
@@ -404,7 +407,6 @@ cat /tmp/oops.log
 #
 rm /tmp/all.supported.trimmed.trimmed.fasta
 ```
-
 __Step 25.__
 Make a peptide blast database using sequences from the NCBI.  
 Later scripts will depend on that header format.
@@ -425,7 +427,6 @@ has seen more work (and so many more sequences).
 cd $PATH4
 formatdb -i eleutherozoa_proteins.fasta -p T
 ```
-
 __Step 26.__
 
 Get information for naming peptides by running interpro and blastp.
@@ -433,20 +434,20 @@ The blast database used is from the NCBI, not swiss-prot.
 Later scripts depend on that for parsing the header.
 
 ```
-     interproscan-5.30-69.0/interproscan.sh -appl PfamA -iprlookup \
-        -goterms -f tsv -dp -i all_good_badD_atleast_3_no_asterisk.pep  \
-        >interproscan.log 2>&1 &
+interproscan-5.30-69.0/interproscan.sh -appl PfamA -iprlookup \
+   -goterms -f tsv -dp -i all_good_badD_atleast_3_no_asterisk.pep  \
+   >interproscan.log 2>&1 &
 
-     blastp \
-       -query all_good_badD_atleast_3_no_asterisk.pep \
-       -db $PATH4/eleutherozoa_proteins \
-       -num_threads $CPUS \
-       -evalue 1e-10 \
-       -max_hsps 1 \
-       -num_alignments 1 \
-       -outfmt 6 \
-        > all_good_badD_atleast_3_no_asterisk_vs_eleutherozoa.outfmt6 \
-        2> all_good_badD_atleast_3_no_asterisk_vs_eleutherozoa.log &
+blastp \
+   -query all_good_badD_atleast_3_no_asterisk.pep \
+   -db $PATH4/eleutherozoa_proteins \
+   -num_threads $CPUS \
+   -evalue 1e-10 \
+   -max_hsps 1 \
+   -num_alignments 1 \
+   -outfmt 6 \
+   > all_good_badD_atleast_3_no_asterisk_vs_eleutherozoa.outfmt6 \
+   2> all_good_badD_atleast_3_no_asterisk_vs_eleutherozoa.log &
 ```
 __Step 27.__
 
@@ -459,70 +460,70 @@ Preparing the tuple dump can take quite a while and requires a very
 large machine.  The first script needs up to 100Gb of RAM to complete.
      
 ```
-     cd $PATH5  # where 100X reads are, in fasta format, called "unpacked.fasta"
-     make_tuple23_alt.sh >make_tuple23_alt.log 2>&1 #makes GEC_23_tuples.dat
-     binload -out pad.bin
-     { 16 z 1 u 1 1 1 1 1 1 1 1 1 1 } 1420275641 e
-     binorder -in GEC_23_tuples.dat,pad.bin -r 8 -sr 2 -combine -out counts.sorted.bin
-     binorder -preindex 24 -in counts.sorted.bin -r 10 -k 1,6
-     rm pad.bin
-     rm unpacked.fasta
-     rm GEC_23_tuples.dat 
+cd $PATH5  # where 100X reads are, in fasta format, called "unpacked.fasta"
+make_tuple23_alt.sh >make_tuple23_alt.log 2>&1 #makes GEC_23_tuples.dat
+binload -out pad.bin
+{ 16 z 1 u 1 1 1 1 1 1 1 1 1 1 } 1420275641 e
+binorder -in GEC_23_tuples.dat,pad.bin -r 8 -sr 2 -combine -out counts.sorted.bin
+binorder -preindex 24 -in counts.sorted.bin -r 10 -k 1,6
+rm pad.bin
+rm unpacked.fasta
+rm GEC_23_tuples.dat 
      
-     cd $PATH4
-     mask_fasta_ploidy.sh  \
-       all_good_badD_mRNA.fasta \
-       /tmp/masked_all_good_badD_mRNA.fasta 17 2147483647  \
-       $PATH5/counts.sorted.bin \
-       >/tmp/all_good_badD_mRNA_masking.log 2>&1
+cd $PATH4
+mask_fasta_ploidy.sh  \
+   all_good_badD_mRNA.fasta \
+   /tmp/masked_all_good_badD_mRNA.fasta 17 2147483647  \
+   $PATH5/counts.sorted.bin \
+   >/tmp/all_good_badD_mRNA_masking.log 2>&1
 
-     fasta_mask_statistics \
-       -in /tmp/masked_all_good_badD_mRNA.fasta \
-       -out /tmp/masked_all_good_badD_mRNA_summary.txt \
-       -delim ' '
+fasta_mask_statistics \
+   -in /tmp/masked_all_good_badD_mRNA.fasta \
+   -out /tmp/masked_all_good_badD_mRNA_summary.txt \
+   -delim ' '
 
-     histogram_column.pl -infile   masked_all_good_badD_mRNA_summary.txt  \
-        -outfile /tmp/histo_cds.txt -col 3 -max 100 -min 0 -bins 101
+histogram_column.pl -infile   masked_all_good_badD_mRNA_summary.txt  \
+   -outfile /tmp/histo_cds.txt -col 3 -max 100 -min 0 -bins 101
 
-     gnuplot
-     set yrange [0:1000]
-     plot   "/tmp/histo_cds.txt" using 1:2 with lines;
-     
-     #  The plot should start high on the left fall down quickly, be relatively flat
-     #  across the middle and start coming back up again at around 90%.
-     #  Tryin various cutoff values starting at 90% and working down for sea urchin
-     #  it was found that the BUSCO score on the extracted subset was like this:
-     #
-     #  cut101:C:98.5%[S:92.3%,D:6.2%],F:0.2%,M:1.3%,n:978
-     #  cut90: C:98.6%[S:93.7%,D:4.9%],F:0.2%,M:1.2%,n:978
-     #  cut80: C:98.6%[S:93.8%,D:4.8%],F:0.2%,M:1.2%,n:978
-     #  cut60 :C:98.6%[S:93.8%,D:4.8%],F:0.2%,M:1.2%,n:978
-     #  cut50  C:98.3%[S:93.5%,D:4.8%],F:0.2%,M:1.5%,n:978
-     #  cut40  C:97.6%[S:93.1%,D:4.5%],F:0.2%,M:2.2%,n:978
-     #
-     #  So the cutoff used was 60%, which was above the point
-     #  where the missing score started to increase.
+gnuplot
+set yrange [0:1000]
+plot   "/tmp/histo_cds.txt" using 1:2 with lines;
+```     
+The plot should start high on the left fall down quickly, be relatively flat
+across the middle and start coming back up again at around 90%.
+Tryin various cutoff values starting at 90% and working down for sea urchin
+it was found that the BUSCO score on the extracted subset was like this:
 
-     extract -in /tmp/masked_all_good_badD_mRNA_summary.txt \
-       -sr 2 -mt -dl ' ' \
-       -op 'hide; xA; +A; poA; ? lt(A[3],60.0)' \
-       -pm '?>:-' '<[vA:-1]; <=\n' \
-       > all_good_badD_below_cutoff60.txt
+  cut101:C:98.5%[S:92.3%,D:6.2%],F:0.2%,M:1.3%,n:978
+  cut90: C:98.6%[S:93.7%,D:4.9%],F:0.2%,M:1.2%,n:978
+  cut80: C:98.6%[S:93.8%,D:4.8%],F:0.2%,M:1.2%,n:978
+  cut60 :C:98.6%[S:93.8%,D:4.8%],F:0.2%,M:1.2%,n:978
+  cut50  C:98.3%[S:93.5%,D:4.8%],F:0.2%,M:1.5%,n:978
+  cut40  C:97.6%[S:93.1%,D:4.5%],F:0.2%,M:2.2%,n:978
 
-     fastaselecth -sel all_good_badD_below_cutoff60.txt \
-       -in all_good_badD_atleast_3_no_asterisk.pep -hi '. ' \
-       > all_good_badD_atleast_3_no_asterisk_pass_masktest60.pep
-     # Status should have same number of selectors and emitted, like so:
-     # fastaselecth: status: selectors: 29744, records read: 31134, emitted: 29744
+  So the cutoff used was 60%, which was above the point
+  where the missing score started to increase.
+```
+extract -in /tmp/masked_all_good_badD_mRNA_summary.txt \
+   -sr 2 -mt -dl ' ' \
+   -op 'hide; xA; +A; poA; ? lt(A[3],60.0)' \
+   -pm '?>:-' '<[vA:-1]; <=\n' \
+   > all_good_badD_below_cutoff60.txt
 
-     fastaselecth -sel all_good_badD_below_cutoff60.txt \
-       -in all_good_badD_mRNA.fasta -hi '. ' \
-       > all_good_badD_mRNA_pass_masktest60.fasta
-     # Status should have same number of selectors and emitted, and these
-     # should be the same as for the previous command, like so:
-     #fastaselecth: status: selectors: 29744, records read: 31134, emitted: 29744
+fastaselecth -sel all_good_badD_below_cutoff60.txt \
+   -in all_good_badD_atleast_3_no_asterisk.pep -hi '. ' \
+   > all_good_badD_atleast_3_no_asterisk_pass_masktest60.pep
+# Status should have same number of selectors and emitted, like so:
+# fastaselecth: status: selectors: 29744, records read: 31134, emitted: 29744
 
-     # so far so good, number of mRNA and peptides still match.
+fastaselecth -sel all_good_badD_below_cutoff60.txt \
+   -in all_good_badD_mRNA.fasta -hi '. ' \
+   > all_good_badD_mRNA_pass_masktest60.fasta
+# Status should have same number of selectors and emitted, and these
+# should be the same as for the previous command, like so:
+#fastaselecth: status: selectors: 29744, records read: 31134, emitted: 29744
+
+# so far so good, number of mRNA and peptides still match.
 ```
 __Step 28.__
 
@@ -546,7 +547,6 @@ Probable contaminant transcripts, with 60% or more masked sequence,
 were dropped.  Transcripts were reverse complemented as
 needed so that the protein translation frame was on the positive strand.
 
-
 StructuredCommentPrefix ##Assembly-Data-START##
 Assembly Method Trinity 2.8.3; TransDecoder 5.3.0; Lemonade assembler transcriptome scripts 1/28/2019
 Assembly Name   SPU_TRANSCRIPTOME_C
@@ -569,7 +569,6 @@ In the sea urchin there were just two.  One was an rRNA which has a
 CDS (but that isn't real), and the other is an mRNA which contaminated
 both the RNA-Seq and Genomic reads (which were both done in the same
 facility/lab.)  Format of the file is "entry\tcomment".
-
 ```
 cat >/tmp/pre_bad.txt <<EOD
 SRR532121_TRINITY_DN41715_c0_g1_i1_f1|mouse contaminant in both genomic and RNA-seq data
@@ -578,32 +577,31 @@ EOD
 tr '|' '\t' </tmp/pre_bad.txt >all_good_badD_mRNA_problems.txt
 rm /tmp/pre_bad.txt
 ```
-
 __Step 31.__
 
 Generate files for tbl2asn
      
 ```
-     PATH6=/tmp/tbl2asn
-     mkdir $PATH6
-     annotate_transcripts.pl \
-        -infile      all_good_badD_mRNA_pass_masktest60.fasta \
-        -pepfile     all_good_badD_atleast_3_no_asterisk_pass_masktest60.pep \
-        -reffile     /home/mathog/etc/eleutherozoa_proteins.fasta \
-        -mapreffile  all_good_badD_atleast_3_no_asterisk_vs_eleutherozoa.outfmt6 \
-        -unifile     /home/mathog/etc/uniprot_eleutherozoa.fasta \
-        -mapunifile  all_good_badD_atleast_3_no_asterisk_vs_uniprot_eleutherozoa.outfmt6 \
-        -tsvfile     all_good_badD_atleast_3_no_asterisk.pep.tsv \
-        -outdir      $PATH6 \
-        -exprfile    stages.txt \
-        -clstrfile   all_good_badD.clstr \
-        -rejfile     all_good_badD_mRNA_problems.txt \
-        -organism    "Strongylocentrotus purpuratus" \
-        -biology     1 \
-        -outmap      all_good_badD_map_to_tbl2asn_submission.txt \
-        -dbg         0 \
-        >annotate_transcripts.log 2>&1
-      cp assembly.cmt template.sbt $PATH6
+PATH6=/tmp/tbl2asn
+mkdir $PATH6
+annotate_transcripts.pl \
+   -infile      all_good_badD_mRNA_pass_masktest60.fasta \
+   -pepfile     all_good_badD_atleast_3_no_asterisk_pass_masktest60.pep \
+   -reffile     /home/mathog/etc/eleutherozoa_proteins.fasta \
+   -mapreffile  all_good_badD_atleast_3_no_asterisk_vs_eleutherozoa.outfmt6 \
+   -unifile     /home/mathog/etc/uniprot_eleutherozoa.fasta \
+   -mapunifile  all_good_badD_atleast_3_no_asterisk_vs_uniprot_eleutherozoa.outfmt6 \
+   -tsvfile     all_good_badD_atleast_3_no_asterisk.pep.tsv \
+   -outdir      $PATH6 \
+   -exprfile    stages.txt \
+   -clstrfile   all_good_badD.clstr \
+   -rejfile     all_good_badD_mRNA_problems.txt \
+   -organism    "Strongylocentrotus purpuratus" \
+   -biology     1 \
+   -outmap      all_good_badD_map_to_tbl2asn_submission.txt \
+   -dbg         0 \
+   >annotate_transcripts.log 2>&1
+cp assembly.cmt template.sbt $PATH6
 ```
 
 __Step 32.__
@@ -611,19 +609,19 @@ __Step 32.__
 Make one big SQN file
 
 ```
-     cd $PATH6
-     tbl2asn -p ./ -r ./ -t template.sbt \
-       -n 'Strongylocentrotus purpuratus' \
-       -Y assembly.cmt \
-       -M t -V t \
-       -o all_mRNA.sqn >tbl2asn.log 2>&1
-       
-     # look at the log file and err*val files for problems.
-     # Resolve all of them before you try to submit.
-     # There will be some *fix* files produced.  Those are automatic
-     # renaming (because input names found did not match NCBI requirements)
-     # and are harmless.
+cd $PATH6
+tbl2asn -p ./ -r ./ -t template.sbt \
+   -n 'Strongylocentrotus purpuratus' \
+   -Y assembly.cmt \
+   -M t -V t \
+   -o all_mRNA.sqn >tbl2asn.log 2>&1
 ```
+Look at the log file and err*val files for problems.
+Resolve all of them before you try to submit.
+There will be some *fix* files produced.  Those are automatic
+renaming (because input names found did not match NCBI requirements)
+and are harmless.
+
 __Step 33.__
 
 Submit it.
