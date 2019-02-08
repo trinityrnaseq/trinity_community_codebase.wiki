@@ -42,13 +42,15 @@ be better to  do steps 11-13 before step 2, as TransDecoder might then pick up s
 CDS regions on the cleaned transcripts that it missed when they were "raw".  The 
 analysis has not yet been done both ways, so a definitive recommendation isn't possible.
 
-0.  # set up some background information, used in various places below.
-    # CPUS is used by many scripts.  Library information goes into the
-    # stages.txt and SRR_all.desc files.
-    # This example is from the Purple sea urchin project.
+Step 0.  
+Set up some background information, used in various places below.
+CPUS is used by many scripts.  Library information goes into the
+stages.txt and SRR_all.desc files.
+This example is from the Purple sea urchin project.
     
-    export CPUS=40  #or as many as you have or want to use.
-    cd /tmp
+```
+export CPUS=40  #or as many as you have or want to use.
+cd /tmp
 cat >pre_stages.txt <<EOD
 SRR531952|embryo 0h
 SRR531949|embryo 10h
@@ -74,28 +76,34 @@ SRR532046|adult tissue radial nerve
 SRR532121|adult tissue testes
 SRR531958|adult tissue ovary
 EOD
-    tr '|' '\t' <pre_stages.txt >stages.txt
-    rm pre_stages.txt
-    extract -in stages.txt -mt -dl '\t' -fmt '[1]' >SRR_all.desc
 
-1.  cd $PATH1
-    # Run trinity 2.8.3 on each of 23 SRRs.
-    # Names produced are all like "283_trinity_SRR531952.Trinity.fasta".
-    # This can take a long time - if multiple machines are available
-    # split up the work by making subsets of SRR.desc.
-    
-    cp /tmp/SRR_all.desc ./SRR.desc
-    do_many_283.sh >do_many_283.log 2>&1
+tr '|' '\t' <pre_stages.txt >stages.txt
+rm pre_stages.txt
+extract -in stages.txt -mt -dl '\t' -fmt '[1]' >SRR_all.desc
+```
 
-2.  # set up a directory to run TransDecoder, make links with
-    # with names like "283_SRR531952.fasta"
+Step 1.  
+Run trinity 2.8.3 on each of 23 SRRs.
+Names produced are all like "283_trinity_SRR531952.Trinity.fasta".
+This can take a long time - if multiple machines are available
+split up the work by making subsets of SRR.desc.
+```
+cd $PATH1    
+cp /tmp/SRR_all.desc ./SRR.desc
+do_many_283.sh >do_many_283.log 2>&1 # this could take days to weeks
+```
 
-    mkdir $PATH2
-    cd $PATH2
-    ls -1 $PATH1/283_trinity_SRR*fasta \
-        | extract -mt -dl './_' -fmt 'ln -s /[1,] 283_[-3].fasta' \
-        | execinput
+Step 2.
+Set up a directory to run TransDecoder, make links with
+with names like "283_SRR531952.fasta"
 
+```
+mkdir $PATH2
+cd $PATH2
+ls -1 $PATH1/283_trinity_SRR*fasta \
+   | extract -mt -dl './_' -fmt 'ln -s /[1,] 283_[-3].fasta' \
+   | execinput
+```
 3.  #still in $PATH2, run first part of TransDecoder on each of the input files
     #Use the path to your TransDecoder.LongOrfs
 
