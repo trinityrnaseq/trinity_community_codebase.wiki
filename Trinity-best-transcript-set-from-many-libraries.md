@@ -121,7 +121,7 @@ __Step 4.__
 
 Still in $PATH2, run the blastp, and hmm parts and the final part of TransDecoder
 for the final protein calls.  Produces files with names like:
-_283_SRR531952.fasta.transdecoder.pep_.
+"283_SRR531952.fasta.transdecoder.pep".
 
 ```
 do_many_transdecoder.sh  #or specify path to it if it isn't in $PATH
@@ -137,7 +137,7 @@ cd $PATH3
 __Step 6.__
 
 Copy files in while placing the library name on the front of each sequence name.  That is, this
-_>TRINITY_DN0_c0_g1_i4.p5_  becomes _>SRR531843_TRINITY_DN0_c0_g1_i4.p5_
+__>TRINITY_DN0_c0_g1_i4.p5__  becomes __>SRR531843_TRINITY_DN0_c0_g1_i4.p5__.
 
 ```
 ls -1 $PATH2/283*er.pep \
