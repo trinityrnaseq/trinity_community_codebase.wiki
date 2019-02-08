@@ -266,6 +266,7 @@ cat tmp.good.pep tmp.bad.pep >> all_good_badC.pep" \
     | execinput >all_good_badC.log 2>&1
 ```       
 __Step 15.__
+
 Use CD-hit to cluster the peptide sequences.
 -b 180 allows many exon size gaps to align together, otherwise
 they end up in different clusters.
@@ -291,7 +292,11 @@ extract -in all_good_badC.pep_pass0.clstr -vB "Cluster" -mt -dl '>.,\t ' \
 ```
 __Step 17.__
 
-Pick the "best" peptide sequence in each group.
+Pick the "best" peptide sequence in each group.  Keep this for
+reference, if you want to see how much of a difference the upcoming
+recluster operation made.  Optionally, use the "sbc_good_badC.pep" file
+it produces instead of "all_good_badC.pep_pass0" file
+in the next few commands.
 
 ```
 select_best_cdhit.pl \
@@ -305,7 +310,8 @@ select_best_cdhit.pl \
 ```
 __Step 18.__
 
-Make a lastal database of the all_good_badC peptides
+Make a lastal database of the all_good_badC peptides.  These will be searched
+with the reference (marked with a "*") sequence from each cluster.
 ```
 tr -d '*' <all_good_badC.pep | time lastdb -p agbC
 ```
