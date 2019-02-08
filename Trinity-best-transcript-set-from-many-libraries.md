@@ -472,8 +472,8 @@ blastp \
 ```
 __Step 27.__
 
-Remove contaminant sequences.  This does not require that the identity
-of the contaminants be known before hand, but it does require a large machine.
+Remove contaminant sequences.  This does not require that the identities
+of the contaminating organisms be known before hand, but it does require a large machine.
 This method uses a 100X (or so) set of Illumina reads for the target genome.  
 These are used to mask the transcript regions which have low
 or no coverage, and then transcripts are discarded if too much is masked.
