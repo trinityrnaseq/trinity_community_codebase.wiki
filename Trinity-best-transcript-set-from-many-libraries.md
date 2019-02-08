@@ -363,7 +363,7 @@ extract -in all_good_badD.clstr -vB "Cluster" -mt -dl '>.,\t ' \
    > all_good_badD.clstr_flat.txt
 ```
 
-__Step 23.___
+__Step 23.__
 
 Select a new set of "best" peptide sequences.
 
@@ -424,10 +424,13 @@ cd $PATH4
 formatdb -i eleutherozoa_proteins.fasta -p T
 ```
 
-25.  # Get information for naming peptides by running interpro and blastp.
-     # The blast database used is from the NCBI, not swiss-prot.
-     # Later scripts depend on that for parsing the header.
+__Step 26.__
 
+Get information for naming peptides by running interpro and blastp.
+The blast database used is from the NCBI, not swiss-prot.
+Later scripts depend on that for parsing the header.
+
+```
      interproscan-5.30-69.0/interproscan.sh -appl PfamA -iprlookup \
         -goterms -f tsv -dp -i all_good_badD_atleast_3_no_asterisk.pep  \
         >interproscan.log 2>&1 &
@@ -442,15 +445,18 @@ formatdb -i eleutherozoa_proteins.fasta -p T
        -outfmt 6 \
         > all_good_badD_atleast_3_no_asterisk_vs_eleutherozoa.outfmt6 \
         2> all_good_badD_atleast_3_no_asterisk_vs_eleutherozoa.log &
+```
+__Step 27.__
 
-26.  # Remove contaminant sequences.  This does not require that the identity
-     # of the contaminants be known before hand, but it does require a large machine.
-     # This method uses a 100X (or so) set of Illumina reads for the target genome.  
-     # These are used to mask the transcript regions which have low
-     # or no coverage, and then transcripts are discarded if too much is masked.
-     # Preparing the tuple dump can take quite a while and requires a very
-     # large machine.  The first script needs up to 100Gb of RAM to complete.
+Remove contaminant sequences.  This does not require that the identity
+of the contaminants be known before hand, but it does require a large machine.
+This method uses a 100X (or so) set of Illumina reads for the target genome.  
+These are used to mask the transcript regions which have low
+or no coverage, and then transcripts are discarded if too much is masked.
+Preparing the tuple dump can take quite a while and requires a very
+large machine.  The first script needs up to 100Gb of RAM to complete.
      
+```
      cd $PATH5  # where 100X reads are, in fasta format, called "unpacked.fasta"
      make_tuple23_alt.sh >make_tuple23_alt.log 2>&1 #makes GEC_23_tuples.dat
      binload -out pad.bin
@@ -515,15 +521,19 @@ formatdb -i eleutherozoa_proteins.fasta -p T
      #fastaselecth: status: selectors: 29744, records read: 31134, emitted: 29744
 
      # so far so good, number of mRNA and peptides still match.
+```
+__Step 28.__
 
-27.  # Make a comment file for TSA submission
-     # Start at  https://submit.ncbi.nlm.nih.gov/structcomment/nongenomes/
-     # and fill in the web page.  At the end it will download a .cmt file,
-     # save it as assembly.cmt.  It is apparently OK to add comments BEFORE
-     # the text that gives you.  This one seems to have been acceptable,
-     # at least at the automated stages:
+Make a comment file for TSA submission
 
-     cat >assembly.cmt <<EOD
+```
+# Start at  https://submit.ncbi.nlm.nih.gov/structcomment/nongenomes/
+# and fill in the web page.  At the end it will download a .cmt file,
+# save it as assembly.cmt.  It is apparently OK to add comments BEFORE
+# the text that gives you.  This one seems to have been acceptable,
+# at least at the automated stages:
+
+cat >assembly.cmt <<EOD
 RNA-seq libraries were separately assembled with Trinity 
 and proteins predicted with TransDecoder. Lemonade assembler 
 transcriptome scripts split chimeric sequences, removed adapters, 
@@ -540,30 +550,38 @@ Assembly Method Trinity 2.8.3; TransDecoder 5.3.0; Lemonade assembler transcript
 Assembly Name   SPU_TRANSCRIPTOME_C
 Sequencing Technology   Illumina GAIIx
 EOD
+```
+__Step 29.__
 
-28.  # Make an sbt file.
-     # browser to:   https://submit.ncbi.nlm.nih.gov/genbank/template/submission/
-     # fill in the form
-     # save as: template.sbt
+Make an sbt file.
+```
+# browser to:   https://submit.ncbi.nlm.nih.gov/genbank/template/submission/
+# fill in the form
+# save as: template.sbt
+```
+__Step 30.__
+Make a list of entries which are known to be problems.
+In practice you probably don't know this information yet, but the NCBI will be happy
+to tell you when you submit.  This just drops those problem entries.
+In the sea urchin there were just two.  One was an rRNA which has a
+CDS (but that isn't real), and the other is an mRNA which contaminated
+both the RNA-Seq and Genomic reads (which were both done in the same
+facility/lab.)  Format of the file is "entry\tcomment".
 
-29.  # make a list of entries which are known to be problems.
-     # In practice you probably don't know this, but the NCBI will be happy
-     # to tell you when you submit.  This just drops those problem entries.
-     # In the sea urchin there were just two.  One was an rRNA which has a
-     # CDS (but that isn't real), and the other is an mRNA which contaminated
-     # both the RNA-Seq and Genomic reads (which were both done in the same
-     # facility/lab.)  Format of the file is "entry\tcomment"
-     
-     cat >/tmp/pre_bad.txt <<EOD
+```
+cat >/tmp/pre_bad.txt <<EOD
 SRR532121_TRINITY_DN41715_c0_g1_i1_f1|mouse contaminant in both genomic and RNA-seq data
 SRR531951_TRINITY_DN74_c0_g1_i13_f1|ribosomal RNA
 EOD
-     tr '|' '\t' </tmp/pre_bad.txt >all_good_badD_mRNA_problems.txt
-     rm /tmp/pre_bad.txt
-     
+tr '|' '\t' </tmp/pre_bad.txt >all_good_badD_mRNA_problems.txt
+rm /tmp/pre_bad.txt
+```
 
-30.  # Generate files for tbl2asn
+__Step 31.__
+
+Generate files for tbl2asn
      
+```
      PATH6=/tmp/tbl2asn
      mkdir $PATH6
      annotate_transcripts.pl \
@@ -584,9 +602,13 @@ EOD
         -dbg         0 \
         >annotate_transcripts.log 2>&1
       cp assembly.cmt template.sbt $PATH6
+```
 
-31.  # Make one big SQN file
+__Step 32.__
 
+Make one big SQN file
+
+```
      cd $PATH6
      tbl2asn -p ./ -r ./ -t template.sbt \
        -n 'Strongylocentrotus purpuratus' \
@@ -599,8 +621,12 @@ EOD
      # There will be some *fix* files produced.  Those are automatic
      # renaming (because input names found did not match NCBI requirements)
      # and are harmless.
+```
+__Step 33.__
 
-32.  # Submit it.
+Submit it.
+```
      # browser to https://submit.ncbi.nlm.nih.gov/subs/tsa/
      # Sign in.
      # Fill in the web pages and upload the .sqn on the fourth tab.
+```
