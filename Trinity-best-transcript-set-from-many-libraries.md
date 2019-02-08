@@ -535,7 +535,7 @@ Trying various cutoff values starting at 90% and working down for sea urchin
 it was found that the BUSCO score on the extracted subset was like this:
 
 ```
-  cut101:C:98.5%[S:92.3%,D:6.2%],F:0.2%,M:1.3%,n:978
+  All:   C:98.5%[S:92.3%,D:6.2%],F:0.2%,M:1.3%,n:978
   cut90: C:98.6%[S:93.7%,D:4.9%],F:0.2%,M:1.2%,n:978
   cut80: C:98.6%[S:93.8%,D:4.8%],F:0.2%,M:1.2%,n:978
   cut60 :C:98.6%[S:93.8%,D:4.8%],F:0.2%,M:1.2%,n:978
