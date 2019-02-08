@@ -485,8 +485,16 @@ the final file, but not the memory usage.
 ```
 cd $PATH5  # where 100X reads are, in fasta format, called "unpacked.fasta"
 make_tuple23_alt.sh >make_tuple23_alt.log 2>&1 #makes GEC_23_tuples.dat
+#
+#  It will emit the number of records produced.  In this case 7101378205.
+#  Need to add more bytes to each record, each with a 1.  First make a "skinny"
+#  file of 5 X 2 X 7101378205 = 10 X 1420275641 bytes.
+#
 binload -out pad.bin
 { 16 z 1 u 1 1 1 1 1 1 1 1 1 1 } 1420275641 e
+#
+# now merge the 8 byte records from the first file with 2 byte records from the second file.
+#
 binorder -in GEC_23_tuples.dat,pad.bin -r 8 -sr 2 -combine -out counts.sorted.bin
 binorder -preindex 24 -in counts.sorted.bin -r 10 -k 1,6
 rm pad.bin
@@ -517,13 +525,14 @@ across the middle and start coming back up again at around 90%.
 Tryin various cutoff values starting at 90% and working down for sea urchin
 it was found that the BUSCO score on the extracted subset was like this:
 
+```
   cut101:C:98.5%[S:92.3%,D:6.2%],F:0.2%,M:1.3%,n:978
   cut90: C:98.6%[S:93.7%,D:4.9%],F:0.2%,M:1.2%,n:978
   cut80: C:98.6%[S:93.8%,D:4.8%],F:0.2%,M:1.2%,n:978
   cut60 :C:98.6%[S:93.8%,D:4.8%],F:0.2%,M:1.2%,n:978
   cut50  C:98.3%[S:93.5%,D:4.8%],F:0.2%,M:1.5%,n:978
   cut40  C:97.6%[S:93.1%,D:4.5%],F:0.2%,M:2.2%,n:978
-
+```
   So the cutoff used was 60%, which was above the point
   where the missing score started to increase.
 ```
