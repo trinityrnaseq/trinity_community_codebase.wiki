@@ -245,8 +245,8 @@ nice trim_many_adapters.sh 'transcriptome_oneset_*.supported.trimmed' 'NGB00360:
 ```
 __Step 14.__
 
-Process the original peptide calls, adjusting them to match the split/trimmed mRNA sequences
-note the rangefile name has "trimmed.trimmed.ranges", that is because it took 2 cycles at the
+Process the original peptide calls, adjusting them to match the split/trimmed mRNA sequences.
+Note that the rangefile name here contains "trimmed.trimmed.ranges", that is because it took 2 cycles at the
 preceding step to remove all adapters.  The number may vary depending on how the assembly
 trimming goes.
 
