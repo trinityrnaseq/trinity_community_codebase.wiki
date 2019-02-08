@@ -114,7 +114,7 @@ Use the path to your TransDecoder.LongOrfs
 
 ```
 ls -1 283_SRR*.fasta \
-   | extract -mt -dl '_.' -fmt 'nice ~/src/TransDecoder/TransDecoder.LongOrfs -t [1,] >pass1_[2].log 2>&1 &' \
+   | extract -mt -dl '_.' -fmt 'nice TransDecoder.LongOrfs -t [1,] >pass1_[2].log 2>&1 &' \
    | execinput
 ```
 __Step 4.__
