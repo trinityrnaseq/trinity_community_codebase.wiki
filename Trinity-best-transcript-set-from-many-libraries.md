@@ -126,7 +126,7 @@ for the final protein calls.  Produces files with names like:
 "283_SRR531952.fasta.transdecoder.pep".
 
 ```
-do_many_transdecoder.sh  #or specify path to it if it isn't in $PATH
+do_many_transdecoder.sh
 ```
 
 __Step 5.__
