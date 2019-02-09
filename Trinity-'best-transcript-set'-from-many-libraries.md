@@ -1,6 +1,3 @@
-THIS PAGE IS BEING EDITED - IT IS NOT COMPLETE!
-PLEASE COME BACK LATER.
-
 Method for processing a large set of RNA-seq libraries to produce a common "best set".   The series of commands described below is quite long, but goes all the way from the initial Trinity assembly through final TSA submission.
 It is from the AAAREADME.TXT file in the transcriptome_tools subdirectory of lemonade assemble.
 
