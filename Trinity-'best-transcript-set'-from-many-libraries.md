@@ -168,6 +168,7 @@ In PATH3, copy in stages.txt and SRR_all.desc from step 0.
 ```
     cp /tmp/stages.txt .
     cp /tmp/SRR_all.desc .
+    cp SRR_all.desc SRR.desc
 ```
 __Step 10.__
 Pick a set of 6 libraries well distributed by stage/tissue type.  More could be used but it would
