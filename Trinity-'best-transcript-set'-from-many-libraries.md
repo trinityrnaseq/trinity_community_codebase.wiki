@@ -150,7 +150,7 @@ Make mRNA files with all Trinity results with SRR*_ prefixes.
 ```
 (cd $PATH1;
    ls -1 283_trinity_SRR*fasta \
-   | extract -mt -dl '_.' -fmt 'extract -wl 10000000 -in [mc:1,] -out $PATH3/283_[2].tmp.fasta -if ">" -fmt ">[3]_[[2,]]"' \
+   | extract -mt -dl '_.' -fmt 'extract -wl 10000000 -in [mc:1,] -out $PATH3/283_[3].tmp.fasta -if ">" -fmt ">[3]_[[2,]]"' \
    | execinput )
 ```
 __Step 8.__
