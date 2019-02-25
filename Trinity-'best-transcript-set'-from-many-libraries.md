@@ -23,7 +23,7 @@ It is from the AAAREADME.TXT file in the transcriptome_tools subdirectory of lem
 #CDHIT_PATH is to cdhit directory 
 ```
 
-Most of the sh scripts need to be modified with site specific information before you run them!!!!!!  Some of the perl scripts might need that as well.
+Most of the sh scripts need to be modified with site specific information before you run them!!!!!!  Some of the perl scripts might need that as well.  Many of the commands need a lot of space in a work directory, up to hundreds of Gb, and most are currently set to place that work directory under /tmp.  If your root directory is small and /tmp is part of that file system these commands will fail with an assortment of mysterious error messages, mostly along the lines of "could not create" or "could not write".  
 
 Paths are NOT shown before scripts below.  If the script/program is not in your PATH
 then add them as needed.
