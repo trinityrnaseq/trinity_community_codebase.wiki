@@ -487,12 +487,16 @@ blastp \
    > all_good_badD_atleast_3_no_asterisk_vs_eleutherozoa.outfmt6 \
    2> all_good_badD_atleast_3_no_asterisk_vs_eleutherozoa.log
 
-blastp   -query all_good_badD_atleast_3_no_asterisk.pep \
-  -db $PATH4/uniprot_eleutherozoa \
-  -num_threads $CPUS   -evalue 1e-10   -max_hsps 1  \
-  -num_alignments 1   -outfmt 6   \
-   > all_good_badD_atleast_3_no_asterisk_vs_uniprot_eleutherozoa.outfmt6 \
-   2> all_good_badD_atleast_3_no_asterisk_vs_uniprot_eleutherozoa.log
+blastp \
+   -query all_good_badD_atleast_3_no_asterisk.pep \
+   -db $PATH4/uniprot_eleutherozoa \
+   -num_threads $CPUS \
+   -evalue 1e-10 \
+   -max_hsps 1  \
+   -num_alignments 1 \
+   -outfmt 6   \
+    > all_good_badD_atleast_3_no_asterisk_vs_uniprot_eleutherozoa.outfmt6 \
+    2> all_good_badD_atleast_3_no_asterisk_vs_uniprot_eleutherozoa.log
 ```
 
 __Step 27.__
