@@ -452,7 +452,19 @@ has seen more work (and so many more sequences).
   
 cd $PATH4
 formatdb -i eleutherozoa_proteins.fasta -p T
+
+# Same thing for uniprot set
+# eleutherozoa is taxonomy code 133551 
+# Browser to:  https://www.uniprot.org/uniprot/?query=taxonomy%3A133551&sort=score
+# Click on "Download" in the line just above the table.
+# Set "Download all", "Dompressed", "fasta (canonical)" and click "go"
+# When the download completes unpack it as "uniprot_eleutherozoa.fasta" in $PATH4
+
+cd $PATH4
+formatdb -i uniprot_eleutherozoa.fasta -p T
 ```
+
+
 __Step 26.__
 
 Get information for naming peptides by running interpro and blastp.
@@ -473,8 +485,16 @@ blastp \
    -num_alignments 1 \
    -outfmt 6 \
    > all_good_badD_atleast_3_no_asterisk_vs_eleutherozoa.outfmt6 \
-   2> all_good_badD_atleast_3_no_asterisk_vs_eleutherozoa.log &
+   2> all_good_badD_atleast_3_no_asterisk_vs_eleutherozoa.log
+
+blastp   -query all_good_badD_atleast_3_no_asterisk.pep \
+  -db $PATH4/uniprot_eleutherozoa \
+  -num_threads $CPUS   -evalue 1e-10   -max_hsps 1  \
+  -num_alignments 1   -outfmt 6   \
+   > all_good_badD_atleast_3_no_asterisk_vs_uniprot_eleutherozoa.outfmt6 \
+   2> all_good_badD_atleast_3_no_asterisk_vs_uniprot_eleutherozoa.log
 ```
+
 __Step 27.__
 
 Remove contaminant sequences.  This does not require that the identities
