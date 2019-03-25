@@ -451,7 +451,7 @@ has seen more work (and so many more sequences).
 # Download as "eleutherozoa_proteins.fasta" to $PATH4
   
 cd $PATH4
-formatdb -i eleutherozoa_proteins.fasta -p T
+makeblastdb -in eleutherozoa_proteins.fasta -dbtype prot -out eleutherozoa_proteins
 
 # Same thing for uniprot set
 # eleutherozoa is taxonomy code 133551 
@@ -461,7 +461,7 @@ formatdb -i eleutherozoa_proteins.fasta -p T
 # When the download completes unpack it as "uniprot_eleutherozoa.fasta" in $PATH4
 
 cd $PATH4
-formatdb -i uniprot_eleutherozoa.fasta -p T
+makeblastdb -in uniprot_eleutherozoa.fasta -dbtype prot -out uniprot_eleutherozoa
 ```
 
 
