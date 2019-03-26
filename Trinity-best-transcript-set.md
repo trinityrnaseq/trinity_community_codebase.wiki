@@ -104,7 +104,7 @@ cd ../TransDecoder
 nice trinity_cdhit_feeder.pl \
   -infile Transcriptome.fasta.transdecoder.pep \
   -output Transcriptome.fasta.transdecoder.pep_pass1 \
-  -tmp_dir /tmp/tmpfeed -max_children 40 -params $CDH_BAND >cdhit_feeder.log 2>&1 &
+  -tmp_dir /tmp/tmpfeed -max_children 40 -params "$CDH_BAND" >cdhit_feeder.log 2>&1 &
 
 #run cd-hit on the results of the preceding.
 # ( Doing two cd-hit runs this way eliminated
