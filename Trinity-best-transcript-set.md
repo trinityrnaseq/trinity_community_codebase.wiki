@@ -117,10 +117,12 @@ $CDHIT_PATH/cd-hit -i Transcriptome.fasta.transdecoder.pep_pass1.fasta \
    -o Transcriptome.fasta.transdecoder.pep_pass2 -d 0 -T 40 $CDH_BAND
 
 #reduce the TransDecoder and IPS results to just those in the cd-hit output set
-#pull out the entry names, dropping the .p1, .p2, etc
+#pull out the entry names, dropping the .p1, .p2, etc.  We only want a single
+#copy of each transcript so only one of these .p* entries should be retained.
 
 extract -in Transcriptome.fasta.transdecoder.pep_pass2 \
-  -wl 1000000 -mt -dl '>.' -fmt '[1]' -if '>' -ifonly >keep_these
+  -wl 1000000 -mt -dl '>.' -fmt '[1]' -if '>' -ifonly \
+  | uniq >keep_these
 
 #entire transcript for selected protein
 cat keep_these | fastaselecth -sel - -in Transcriptome.fasta \
@@ -135,7 +137,7 @@ cat keep_these | match_many.pl Transcriptome.fasta.transdecoder.bed  1 \
    >Transcriptome_reduced.transdecoder.bed
 cp  Transcriptome.fasta.transdecoder.pep_pass2 Transcriptome_reduced.transdecoder.pep
 
-#pull out the entry names, retain .p1, .p2, etc
+#pull out the entry names, RETAIN .p1, .p2, etc
 
 extract -in Transcriptome.fasta.transdecoder.pep_pass2 \
   -wl 1000000 -mt -dl '> ' -fmt '[1]' -if '>' -ifonly >keep_these
